@@ -223,6 +223,26 @@ select{height:38px;border:none;border-radius:8px;background:var(--field);color:v
 .op{font-size:13px;margin-top:10px;opacity:.85;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.6em}
 .obar{height:6px;background:var(--track);border-radius:3px;margin-top:12px;overflow:hidden}
 .obar div{height:100%;width:0;background:var(--accent);border-radius:3px;transition:width .7s cubic-bezier(.2,.8,.2,1)}
+.fld{display:flex;align-items:center;gap:10px;height:52px;padding:0 14px;margin-top:10px;background:var(--field);border-radius:10px;border-bottom:2px solid transparent}
+.fld:focus-within{border-bottom-color:var(--accent)}
+.fld .ms{color:var(--mute);font-size:22px}
+.fld .rs{font-size:24px;color:var(--mute)}
+.fld input[type=text]{flex:1;min-width:0;height:100%;padding:0;border:none;background:transparent;border-radius:0}
+.splitline{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:14px;color:var(--mute);flex-wrap:wrap}
+.splitline input[type=text]{width:64px;height:40px;text-align:center;padding:0;font-size:16px;border-radius:8px}
+.gbar{margin:12px 0;padding:12px;border-radius:12px;background:var(--bar);display:grid;gap:10px}
+.gtop{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--mute)}
+.gbar .btn:disabled{opacity:.4}
+.pck{color:var(--mute);margin-left:-8px}.pck.on{color:var(--accent)}
+:root{--n0:#f5902c;--n1:#4aa3ff;--n2:#4cc38a;--n3:#b48cff;--n4:#ff7ab0}
+.nk0{--nc:var(--n0)}.nk1{--nc:var(--n1)}.nk2{--nc:var(--n2)}.nk3{--nc:var(--n3)}.nk4{--nc:var(--n4)}
+.note{border-left:4px solid var(--nc,var(--n0));background:color-mix(in srgb,var(--nc,var(--n0)) 10%,var(--bar))}
+.note .rchip{border-color:color-mix(in srgb,var(--nc) 50%,transparent)}
+.dotk{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--nc);margin-right:6px}
+.ndots{display:flex;gap:14px;margin-top:10px;align-items:center}
+.nd{width:24px;height:24px;border-radius:50%;background:var(--c);flex:none}
+.nd.on{box-shadow:0 0 0 2px var(--panel),0 0 0 4px var(--c)}
+.compose:not(.open):not(:focus-within) .ndots{display:none}
 </style>
 
 
@@ -252,6 +272,7 @@ select{height:38px;border:none;border-radius:8px;background:var(--field);color:v
 <div class="mc" id="mc"></div>
 <div class="hint" id="rhint" hidden>Pick a day and a time. Tap the chosen day again to remove the reminder. For a phone alert at that exact time, save the note, then tap the calendar icon on it.</div>
 </div>
+<div class="ndots" id="ndots"></div>
 <div class="nrow"><button class="chipb" id="rtoggle" type="button"><span class="ms">add_alert</span><span id="rtl">Remind me</span></button><button class="btn b-text" id="nsave">Save</button></div>
 <div class="msg" id="nm"></div>
 </section>
@@ -259,7 +280,7 @@ select{height:38px;border:none;border-radius:8px;background:var(--field);color:v
 </div>
 
 <div id="expv" hidden>
-<div class="abar"><button class="ib" id="xback" aria-label="Back"><span class="ms">arrow_back</span></button><div class="bt"><div class="bh">Expenses</div><div class="bs" id="xsub"></div></div></div>
+<div class="abar"><button class="ib" id="xback" aria-label="Back"><span class="ms">arrow_back</span></button><div class="bt"><div class="bh">Expenses</div><div class="bs" id="xsub"></div></div><button class="ib" id="xgear" aria-label="Expenses settings"><span class="ms">settings</span></button></div>
 
 <section class="card xsum">
 <div class="mhead"><button class="ib sm" id="xpv" aria-label="Previous month"><span class="ms">chevron_left</span></button><b id="xmon"></b><button class="ib sm" id="xnx" aria-label="Next month"><span class="ms">chevron_right</span></button></div>
@@ -267,17 +288,21 @@ select{height:38px;border:none;border-radius:8px;background:var(--field);color:v
 <div class="xwho" id="xwho"></div>
 <div class="xh" id="xcath">Where it went</div>
 <div id="xcat"></div>
-<div class="foot xfoot"><button class="btn b-tonal sm" id="xfull"><span class="ms">analytics</span>Month summary</button><button class="btn b-text sm" id="xshare"><span class="ms">share</span>Share</button></div>
 </section>
 
 <section class="card xform" id="xform">
 <div class="ehead" id="xehead" hidden><span>Editing expense</span><button class="ib sm" type="button" id="xcancel" aria-label="Cancel editing" title="Cancel editing"><span class="ms">close</span></button></div>
-<div class="xrow1"><span class="rs">₹</span><input id="xa" type="text" inputmode="decimal" placeholder="Amount" maxlength="12" autocomplete="off"></div>
-<input id="xn" type="text" placeholder="What was it for? (optional)" maxlength="60" autocomplete="off" style="margin-top:10px">
+<div class="fld"><span class="rs">₹</span><input id="xa" type="text" inputmode="decimal" placeholder="Amount" maxlength="12" autocomplete="off"></div>
 <div class="xlab">Category</div>
 <div class="xchips" id="xchips"></div>
+<div class="fld"><span class="ms">edit_note</span><input id="xn" type="text" placeholder="What was it for?" maxlength="60" autocomplete="off"></div>
 <div class="xlab">Paid by</div>
 <div class="seg" id="xpaid"></div>
+<div id="xsplit" hidden>
+<div class="xchips" id="xsplitchips"></div>
+<div class="splitline"><span id="xspl">Me pays</span><input id="xsp" type="text" inputmode="numeric" maxlength="2" autocomplete="off"><span>% (the other pays the rest)</span></div>
+<div class="hint" id="xsplprev" style="margin-top:6px"></div>
+</div>
 <div class="xlab">Date</div>
 <input id="xd" type="date">
 <div class="nrow"><span></span><button class="btn b-fill" id="xsave">Add expense</button></div>
@@ -314,6 +339,30 @@ select{height:38px;border:none;border-radius:8px;background:var(--field);color:v
 </section>
 
 <div class="foot"><button class="btn b-tonal" id="xsshare"><span class="ms">share</span>Share full summary</button></div>
+</div>
+
+<div id="xset" hidden>
+<div class="abar"><button class="ib" id="xsetback" aria-label="Back"><span class="ms">arrow_back</span></button><div class="bt"><div class="bh">Expenses settings</div></div></div>
+
+<section class="card">
+<div class="ch"><span class="ms">analytics</span><h2>Monthly summary</h2></div>
+<div class="sub">See the whole month: day by day, by category, the biggest expenses and who paid what.</div>
+<div class="sub" id="xsetmon" style="color:var(--ink)"></div>
+<button class="btn b-tonal" id="xfull"><span class="ms">analytics</span>Open month summary</button>
+</section>
+
+<section class="card">
+<div class="ch"><span class="ms">share</span><h2>Sharing</h2></div>
+<div class="sub">Send the month’s expenses as a message, for example on WhatsApp. Uses the month shown in Expenses.</div>
+<div class="btns"><button class="btn b-tonal" id="xshare"><span class="ms">share</span>Short summary</button><button class="btn b-out" id="xshare2"><span class="ms">description</span>Full summary</button></div>
+</section>
+
+<section class="card">
+<div class="ch"><span class="ms">face</span><h2>About you</h2></div>
+<div class="sub">Your name shows in the greeting on the first screen. Both names are used to show who paid.</div>
+<input id="myname" type="text" placeholder="Your name" maxlength="24" autocomplete="off">
+<input id="pname2" type="text" placeholder="Partner’s name, e.g. Spouse" maxlength="24" autocomplete="off" style="margin-top:10px">
+</section>
 </div>
 
 <div id="home" hidden>
@@ -354,26 +403,22 @@ select{height:38px;border:none;border-radius:8px;background:var(--field);color:v
 </section>
 
 <section class="card">
-<div class="ch"><span class="ms">face</span><h2>About you</h2></div>
-<div class="sub">Your name appears in the greeting. Both names are used to show who paid in Expenses.</div>
-<input id="myname" type="text" placeholder="Your name" maxlength="24" autocomplete="off">
-<input id="pname2" type="text" placeholder="Partner’s name (for expenses), e.g. Husband" maxlength="24" autocomplete="off" style="margin-top:10px">
-</section>
-
-<section class="card">
 <div class="ch"><span class="ms">contrast</span><h2>Appearance</h2></div>
 <div class="seg" id="themeseg"><button type="button" data-t="dark">Dark</button><button type="button" data-t="light">Light</button></div>
 </section>
 
 <section class="card" id="mypr">
 <div class="ch"><span class="ms">checklist</span><h2>My practices</h2></div>
-<div class="sub">Add the practices you do, or remove the ones you don’t.</div>
+<div class="sub">Add or remove practices. Tick two or more to put them in a group.</div>
 <div id="plist"></div>
+<div class="gbar" id="gbar" hidden>
+<div class="gtop"><span id="gcount"></span><button class="btn b-text sm" id="gclr">Clear</button></div>
+<input id="gname" type="text" placeholder="Group name, e.g. Hatha Yoga" maxlength="30" autocomplete="off">
+<div class="btns"><button class="btn b-fill sm" id="gmake"><span class="ms">link</span>Make group</button><button class="btn b-out sm" id="gun" hidden><span class="ms">link_off</span>Ungroup</button></div>
+<div class="hint">A group counts as done when any one practice in it is ticked.</div>
+</div>
 <div class="addrow">
 <input id="pn" type="text" placeholder="New practice name" maxlength="40" autocomplete="off">
-<input id="pg" type="text" list="gl" placeholder="Group (optional)" maxlength="30" autocomplete="off">
-<datalist id="gl"></datalist>
-<div class="hint">Practices with the same group name count as done when any one of them is ticked, like Hatha Yoga.</div>
 <div class="icons" id="icpick"></div>
 <div><button class="btn b-fill" id="padd"><span class="ms">add</span>Add practice</button></div>
 </div>
@@ -543,6 +588,13 @@ function nlabel(k){
   return new Date(k+"T00:00").toLocaleDateString("en-IN",{weekday:"short",day:"numeric",month:"short",year:"numeric"});
 }
 function mkEl(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e}
+let ncolor=0;
+function colorOf(n){return typeof n.k==="number"?n.k:(Array.from(String(n.id)).reduce((t,c)=>t+c.charCodeAt(0),0)%5)}
+function renderDots(){
+  const d=document.getElementById("ndots");d.innerHTML="";
+  for(let i=0;i<5;i++){const b=mkEl("button","nd"+(i===ncolor?" on":""));b.type="button";b.style.setProperty("--c","var(--n"+i+")");b.setAttribute("aria-label","Note colour "+(i+1));b.onclick=()=>{ncolor=i;renderDots()};d.appendChild(b)}
+}
+renderDots();
 function mkIB(icon,title,cls){const b=mkEl("button","ib sm "+(cls||""));b.type="button";b.appendChild(msEl(icon));b.title=title;b.setAttribute("aria-label",title);return b}
 function autosize(){const t=document.getElementById("ni");t.style.height="auto";t.style.height=Math.min(t.scrollHeight,260)+"px"}
 function syncOpen(){document.getElementById("composer").classList.toggle("open",document.getElementById("ni").value.trim()!==""||editId!==null||!document.getElementById("rbox").hidden)}
@@ -554,11 +606,11 @@ function renderNotes(){
   notes.slice().sort((a,b)=>b.t-a.t).forEach((n,ix)=>{
     const k=fmt(new Date(n.t));
     if(k!==last){l.appendChild(mkEl("div","ngrp",nlabel(k)));last=k}
-    const c=mkEl("div","note c"+(ix%4));
+    const kk=colorOf(n),c=mkEl("div","note nk"+kk);
     c.appendChild(mkEl("div","ntxt",n.text));
     if(n.r){const rc=mkEl("div","rchip"+(n.rd?" done":""));rc.appendChild(msEl(n.rd?"check":"notifications"));rc.appendChild(document.createTextNode(fmtR(n.r)+(n.rd?" · done":"")));c.appendChild(rc)}
     const m=mkEl("div","nmeta");
-    m.appendChild(mkEl("span","tm",new Date(n.t).toLocaleTimeString("en-IN",{hour:"numeric",minute:"2-digit"})+(n.e?" · edited":"")));
+    const tm=mkEl("span","tm");tm.appendChild(mkEl("i","dotk"));tm.appendChild(document.createTextNode(new Date(n.t).toLocaleTimeString("en-IN",{hour:"numeric",minute:"2-digit"})+(n.e?" · edited":"")));m.appendChild(tm);
     const acts=mkEl("span","acts");
     if(n.r){const cb=mkIB("event","Add to calendar");cb.onclick=()=>addToCal(n);acts.appendChild(cb)}
     if(/Android/.test(navigator.userAgent||"")&&!n.rd&&n.r&&n.r>Date.now()&&n.r-Date.now()<=86400000){
@@ -566,7 +618,7 @@ function renderNotes(){
     }
     const eb=mkIB("edit","Edit");
     eb.onclick=()=>{
-      editId=n.id;const ni=document.getElementById("ni");ni.value=n.text;setR(n.r||null);
+      editId=n.id;const ni=document.getElementById("ni");ni.value=n.text;setR(n.r||null);ncolor=colorOf(n);renderDots();
       document.getElementById("nsave").textContent="Update";document.getElementById("ehead").hidden=false;
       document.getElementById("nm").textContent="";autosize();syncOpen();ni.focus();window.scrollTo(0,0);
     };
@@ -720,7 +772,7 @@ function addToCal(n){
   if(!w)icsDownload(n);
 }
 function resetNoteForm(){
-  editId=null;document.getElementById("ni").value="";autosize();setR(null);
+  editId=null;document.getElementById("ni").value="";autosize();setR(null);ncolor=0;renderDots();
   document.getElementById("nsave").textContent="Save";document.getElementById("ehead").hidden=true;syncOpen();
 }
 document.getElementById("nsave").onclick=()=>{
@@ -729,13 +781,15 @@ document.getElementById("nsave").onclick=()=>{
   const r=getR();
   if(r&&(isNaN(r)||r<=Date.now())){m.textContent="Pick a time in the future.";return}
   if(r&&"Notification" in window&&Notification.permission==="default"){try{Notification.requestPermission()}catch(e){}}
-  if(editId){const n=notes.find(x=>x.id===editId);if(n){n.text=t.slice(0,2000);n.e=1;if(r){if(n.r!==r){n.r=r;delete n.rd;delete n.nt}}else{delete n.r;delete n.rd;delete n.nt}}}
-  else{const n={id:"n"+Date.now().toString(36)+Math.random().toString(36).slice(2,5),t:Date.now(),text:t.slice(0,2000)};if(r)n.r=r;notes.push(n)}
+  if(editId){const n=notes.find(x=>x.id===editId);if(n){n.text=t.slice(0,2000);n.e=1;n.k=ncolor;if(r){if(n.r!==r){n.r=r;delete n.rd;delete n.nt}}else{delete n.r;delete n.rd;delete n.nt}}}
+  else{const n={id:"n"+Date.now().toString(36)+Math.random().toString(36).slice(2,5),t:Date.now(),text:t.slice(0,2000),k:ncolor};if(r)n.r=r;notes.push(n)}
   saveNotes();resetNoteForm();m.textContent="Saved.";
   setTimeout(()=>{if(m.textContent==="Saved.")m.textContent=""},1500);
   renderNotes();
+  if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
+  syncOpen();
 };
-document.getElementById("ncancel").onclick=()=>{resetNoteForm();document.getElementById("nm").textContent=""};
+document.getElementById("ncancel").onclick=()=>{resetNoteForm();document.getElementById("nm").textContent="";if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();syncOpen()};
 function lsub(){
   renderDue();
   document.getElementById("hello").textContent=helloText();
@@ -751,7 +805,7 @@ function lsub(){
   const _nw=new Date(),_ml=xmonthExp(mkey(_nw.getFullYear(),_nw.getMonth())),_mt=sumA(_ml);
   document.getElementById("t3m").textContent=inr(_mt);
   document.getElementById("t3s").textContent=expenses.length?"spent this month":"Track what you spend";
-  document.getElementById("t3p").textContent=_ml.length?"Paid by "+pname(0)+" "+inr(sumA(_ml.filter(e=>e.p!==1)))+", "+pname(1)+" "+inr(sumA(_ml.filter(e=>e.p===1))):"Add your first expense";
+  document.getElementById("t3p").textContent=_ml.length?"Paid by "+pname(0)+" "+inr(sumShare(_ml,0))+", "+pname(1)+" "+inr(sumShare(_ml,1)):"Add your first expense";
 }
 function showView(v,dir){
   document.getElementById("launch").hidden=v!=="launch";
@@ -759,15 +813,17 @@ function showView(v,dir){
   document.getElementById("settings").hidden=v!=="settings";
   document.getElementById("expv").hidden=v!=="expenses";
   document.getElementById("xsv").hidden=v!=="xsummary";
+  document.getElementById("xset").hidden=v!=="xsettings";
   document.getElementById("notesv").hidden=v!=="notes";
   if(v==="launch")lsub();
   if(v==="notes")renderNotes();
   if(v==="expenses")renderExp();
   if(v==="xsummary")renderXSum();
+  if(v==="xsettings")document.getElementById("xsetmon").textContent="Month: "+monthLabel();
   if(v==="settings"){cal();renderPrac()}
   document.getElementById("plus").hidden=v!=="tracker";
   if(dir!=="none"){
-    const el=document.getElementById({launch:"launch",tracker:"home",settings:"settings",notes:"notesv",expenses:"expv",xsummary:"xsv"}[v]);
+    const el=document.getElementById({launch:"launch",tracker:"home",settings:"settings",notes:"notesv",expenses:"expv",xsummary:"xsv",xsettings:"xset"}[v]);
     el.classList.remove("v-fwd","v-back");void el.offsetWidth;el.classList.add(dir==="back"?"v-back":"v-fwd");
   }
   window.scrollTo(0,0);
@@ -807,8 +863,8 @@ document.getElementById("rs").onclick=()=>{
     if(!d||typeof d!=="object"||Array.isArray(d))throw 0;
     if(d.v===2&&d.log&&typeof d.log==="object"){
       log=d.log;
-      if(Array.isArray(d.notes)){notes=d.notes.filter(n=>n&&n.id&&typeof n.text==="string"&&typeof n.t==="number").map(n=>({id:String(n.id),t:n.t,text:n.text.slice(0,2000),...(n.e?{e:1}:{}),...(typeof n.r==="number"?{r:n.r}:{}),...(n.rd?{rd:1}:{})}));saveNotes();renderNotes()}
-      if(Array.isArray(d.expenses)){expenses=d.expenses.filter(x=>x&&x.id&&typeof x.a==="number"&&typeof x.d==="string").map(x=>({id:String(x.id),d:String(x.d).slice(0,10),a:x.a,n:String(x.n||"").slice(0,60),c:String(x.c||"other"),p:x.p===1?1:0,t:typeof x.t==="number"?x.t:Date.now()}));saveExp()}
+      if(Array.isArray(d.notes)){notes=d.notes.filter(n=>n&&n.id&&typeof n.text==="string"&&typeof n.t==="number").map(n=>({id:String(n.id),t:n.t,text:n.text.slice(0,2000),...(n.e?{e:1}:{}),...(typeof n.r==="number"?{r:n.r}:{}),...(n.rd?{rd:1}:{}),...(typeof n.k==="number"?{k:n.k}:{})}));saveNotes();renderNotes()}
+      if(Array.isArray(d.expenses)){expenses=d.expenses.filter(x=>x&&x.id&&typeof x.a==="number"&&typeof x.d==="string").map(x=>({id:String(x.id),d:String(x.d).slice(0,10),a:x.a,n:String(x.n||"").slice(0,60),c:String(x.c||"other"),p:x.p===2?2:(x.p===1?1:0),...(x.p===2&&typeof x.s==="number"?{s:Math.min(99,Math.max(1,Math.round(x.s)))}:{}),t:typeof x.t==="number"?x.t:Date.now()}));saveExp()}
       if(d.xn&&typeof d.xn==="object"&&!Array.isArray(d.xn)){xn={b:String(d.xn.b||"").slice(0,24)};try{localStorage.setItem(XNKEY,JSON.stringify(xn))}catch(x){}document.getElementById("pname2").value=xn.b}
       if(typeof d.name==="string"){myName=d.name.slice(0,24);try{localStorage.setItem(NMKEY,myName)}catch(x){}document.getElementById("myname").value=myName}
       if(Array.isArray(d.practices)){prac=d.practices.filter(x=>x&&x.id&&x.name).map(x=>({id:String(x.id),name:String(x.name),icon:String(x.icon||"self_improvement"),...(x.group?{group:String(x.group)}:{}),...(x.gicon?{gicon:String(x.gicon)}:{})}));savePrac();buildP()}
@@ -820,15 +876,31 @@ const home=document.getElementById("home"),setv=document.getElementById("setting
 function openSet(o){if(o)go("settings");else back("tracker")}
 let pickIc="self_improvement";
 const ICONS=["self_improvement","temple_hindu","light_mode","local_fire_department","visibility","air","spa","volunteer_activism","favorite","water_drop","dark_mode","menu_book","edit_note","headphones","auto_awesome","directions_run"];
+let psel=new Set();
+function gbarUpdate(){
+  const bar=document.getElementById("gbar");bar.hidden=psel.size===0;
+  const chosen=prac.filter(x=>psel.has(x.id));
+  document.getElementById("gcount").textContent=psel.size+" selected";
+  document.getElementById("gmake").disabled=psel.size<2;
+  document.getElementById("gun").hidden=!chosen.some(x=>x.group);
+}
 function renderPrac(){
   const pl=document.getElementById("plist");
   pl.innerHTML="";
+  psel=new Set([...psel].filter(id=>prac.some(x=>x.id===id)));
   if(!prac.length){const e=document.createElement("div");e.className="sub";e.textContent="No practices yet. Add your first one below.";pl.appendChild(e)}
   prac.forEach(x=>{
     const r=document.createElement("div");r.className="prow";
+    const ck=mkIB(psel.has(x.id)?"check_box":"check_box_outline_blank","Select "+x.name,"pck"+(psel.has(x.id)?" on":""));
+    ck.onclick=()=>{
+      if(psel.has(x.id))psel.delete(x.id);else psel.add(x.id);
+      const gn=document.getElementById("gname"),gs=[...new Set(prac.filter(y=>psel.has(y.id)&&y.group).map(y=>y.group))];
+      if(gs.length===1&&!gn.value.trim())gn.value=gs[0];
+      renderPrac();
+    };
     const ic=msEl(sym(x.icon),"ic");
     const nm=document.createElement("span");nm.className="pn";nm.textContent=x.name;
-    if(x.group){const g=document.createElement("small");g.textContent=x.group;nm.appendChild(g)}
+    if(x.group){const g=document.createElement("small");g.textContent="Group: "+x.group;nm.appendChild(g)}
     const rm=mkIB("delete","Remove","del");
     rm.onclick=()=>{
       if(!rm.dataset.arm){
@@ -836,24 +908,38 @@ function renderPrac(){
         setTimeout(()=>{if(rm.isConnected){delete rm.dataset.arm;rm.classList.remove("arm");rm.replaceChildren(msEl("delete"))}},4000);
         return;
       }
-      prac=prac.filter(y=>y.id!==x.id);savePrac();buildP();render();renderPrac();
+      psel.delete(x.id);prac=prac.filter(y=>y.id!==x.id);savePrac();buildP();render();renderPrac();
       document.getElementById("pm").textContent="Removed “"+x.name+"”.";
     };
-    r.appendChild(ic);r.appendChild(nm);r.appendChild(rm);pl.appendChild(r);
+    r.appendChild(ck);r.appendChild(ic);r.appendChild(nm);r.appendChild(rm);pl.appendChild(r);
   });
-  const gl=document.getElementById("gl");gl.innerHTML="";
-  [...new Set(prac.filter(x=>x.group).map(x=>x.group))].forEach(g=>{const o=document.createElement("option");o.value=g;gl.appendChild(o)});
+  gbarUpdate();
   const ip=document.getElementById("icpick");ip.innerHTML="";
   ICONS.forEach(e=>{const b=document.createElement("button");b.type="button";b.className="ico"+(e===pickIc?" sel":"");b.appendChild(msEl(e));b.setAttribute("aria-label",e.replace(/_/g," "));b.onclick=()=>{pickIc=e;renderPrac()};ip.appendChild(b)});
 }
+document.getElementById("gclr").onclick=()=>{psel.clear();renderPrac()};
+document.getElementById("gmake").onclick=()=>{
+  const gn=document.getElementById("gname"),name=gn.value.trim().slice(0,30),m=document.getElementById("pm");
+  if(psel.size<2){m.textContent="Tick at least two practices.";return}
+  if(!name){m.textContent="Type a name for the group first.";return}
+  const cnt=psel.size;
+  prac.forEach(x=>{if(psel.has(x.id))x.group=name});
+  savePrac();buildP();render();psel.clear();gn.value="";renderPrac();
+  m.textContent="Grouped "+cnt+" practices as “"+name+"”.";
+};
+document.getElementById("gun").onclick=()=>{
+  const m=document.getElementById("pm");let cnt=0;
+  prac.forEach(x=>{if(psel.has(x.id)&&x.group){delete x.group;delete x.gicon;cnt++}});
+  savePrac();buildP();render();psel.clear();document.getElementById("gname").value="";renderPrac();
+  m.textContent=cnt?"Removed "+cnt+" from their group.":"";
+};
 document.getElementById("padd").onclick=()=>{
-  const n=document.getElementById("pn").value.trim(),g=document.getElementById("pg").value.trim(),m=document.getElementById("pm");
+  const n=document.getElementById("pn").value.trim(),m=document.getElementById("pm");
   if(!n){m.textContent="Type a practice name first.";return}
   if(prac.some(x=>x.name.toLowerCase()===n.toLowerCase())){m.textContent="You already have a practice with this name.";return}
-  const item={id:"p"+Date.now().toString(36)+Math.random().toString(36).slice(2,5),name:n,icon:pickIc};
-  if(g)item.group=g;
-  prac.push(item);savePrac();buildP();render();
-  document.getElementById("pn").value="";document.getElementById("pg").value="";
+  prac.push({id:"p"+Date.now().toString(36)+Math.random().toString(36).slice(2,5),name:n,icon:pickIc});
+  savePrac();buildP();render();
+  document.getElementById("pn").value="";
   m.textContent="Added “"+n+"”.";
   renderPrac();
 };
@@ -888,7 +974,8 @@ expenses=expenses.filter(x=>x&&x.id&&typeof x.a==="number"&&typeof x.d==="string
 function saveExp(){try{localStorage.setItem(XKEY,JSON.stringify(expenses))}catch(e){}}
 let xn=null;try{xn=JSON.parse(localStorage.getItem(XNKEY))}catch(e){}
 if(!xn||typeof xn!=="object"||Array.isArray(xn))xn={};
-function pname(i){return i===0?(myName||"Me"):((xn.b&&String(xn.b).trim())||"Husband")}
+if(xn.b&&/^husband$/i.test(String(xn.b).trim())){xn.b="Spouse";try{localStorage.setItem(XNKEY,JSON.stringify(xn))}catch(e){}}
+function pname(i){return i===0?(myName||"Me"):((xn.b&&String(xn.b).trim())||"Spouse")}
 const CATS=[{id:"groc",name:"Groceries",icon:"shopping_basket"},{id:"bills",name:"Bills & Rent",icon:"receipt_long"},{id:"food",name:"Food & Dining",icon:"restaurant"},{id:"travel",name:"Travel",icon:"directions_car"},{id:"shop",name:"Shopping",icon:"shopping_bag"},{id:"health",name:"Health",icon:"medical_services"},{id:"pooja",name:"Pooja & Temple",icon:"temple_hindu"},{id:"fun",name:"Fun & Outings",icon:"celebration"},{id:"other",name:"Other",icon:"sell"}];
 function cat(id){return CATS.find(c=>c.id===id)||CATS[CATS.length-1]}
 function kc(c){return "ic k"+(CATS.indexOf(c)%4)}
@@ -896,20 +983,51 @@ const inr=n=>"₹"+Number(n).toLocaleString("en-IN",{maximumFractionDigits:2});
 function mkey(y,m){return y+"-"+pad(m+1)}
 function xmonthExp(key){return expenses.filter(e=>e.d.slice(0,7)===key)}
 function sumA(list){return list.reduce((s,e)=>s+e.a,0)}
+function share(e,i){
+  const pp=e.p===2?2:(e.p===1?1:0);
+  if(pp===2){const s=typeof e.s==="number"?e.s:50;return i===0?e.a*s/100:e.a*(100-s)/100}
+  return pp===i?e.a:0;
+}
+function sumShare(list,i){return Math.round(list.reduce((t,e)=>t+share(e,i),0)*100)/100}
+function paidText(e){
+  if(e.p===2){const s=typeof e.s==="number"?e.s:50;return "Split "+s+"/"+(100-s)+" ("+pname(0)+" "+s+"%, "+pname(1)+" "+(100-s)+"%)"}
+  return "Paid by "+pname(e.p===1?1:0);
+}
+async function shareText(text,title){
+  try{if(navigator.share){await navigator.share({title:title,text:text});return}}catch(e){if(e&&e.name==="AbortError")return}
+  try{await navigator.clipboard.writeText(text);toast("Summary copied.")}catch(e){toast("Couldn’t copy. Please try again.")}
+}
 const _xn=new Date();
-let xm={y:_xn.getFullYear(),m:_xn.getMonth()},xcat="groc",xpaid=0,xedit=null;
+let xm={y:_xn.getFullYear(),m:_xn.getMonth()},xcat="groc",xpaid=0,xsplit=50,xedit=null,xauto="";
+function pickCat(c){
+  const nv=document.getElementById("xn"),old=cat(xcat).name,cur=nv.value;
+  if(!cur.trim()||cur===xauto){nv.value=c.name+" ";xauto=nv.value}
+  else if(cur.toLowerCase().startsWith(old.toLowerCase())){nv.value=c.name+cur.slice(old.length);xauto=""}
+  xcat=c.id;renderXForm();
+}
+function renderSplit(skip){
+  const box=document.getElementById("xsplit");box.hidden=xpaid!==2;
+  if(xpaid!==2)return;
+  const ch=document.getElementById("xsplitchips");ch.innerHTML="";
+  [50,70,30].forEach(p=>{const b=mkEl("button","xc"+(xsplit===p?" on":""),p+" / "+(100-p));b.type="button";b.onclick=()=>{xsplit=p;renderSplit(false)};ch.appendChild(b)});
+  document.getElementById("xspl").textContent=pname(0)+" pays";
+  if(!skip)document.getElementById("xsp").value=String(xsplit);
+  const a=parseFloat(document.getElementById("xa").value.replace(/[,₹\s]/g,""));
+  document.getElementById("xsplprev").textContent=a>0?pname(0)+" "+inr(Math.round(a*xsplit)/100)+"   ·   "+pname(1)+" "+inr(Math.round(a*(100-xsplit))/100):pname(1)+" pays the remaining "+(100-xsplit)+"%";
+}
 function renderXForm(){
   const ch=document.getElementById("xchips");ch.innerHTML="";
   CATS.forEach(c=>{
     const b=mkEl("button","xc"+(c.id===xcat?" on":""));b.type="button";
     b.appendChild(msEl(c.icon));b.appendChild(document.createTextNode(c.name));
-    b.onclick=()=>{xcat=c.id;renderXForm()};ch.appendChild(b);
+    b.onclick=()=>pickCat(c);ch.appendChild(b);
   });
   const sg=document.getElementById("xpaid");sg.innerHTML="";
-  [0,1].forEach(i=>{
-    const b=mkEl("button",xpaid===i?"on":"",pname(i));b.type="button";
+  [pname(0),pname(1),"Split"].forEach((t,i)=>{
+    const b=mkEl("button",xpaid===i?"on":"",t);b.type="button";
     b.onclick=()=>{xpaid=i;renderXForm()};sg.appendChild(b);
   });
+  renderSplit(false);
 }
 function renderExp(){
   const key=mkey(xm.y,xm.m);
@@ -924,7 +1042,7 @@ function renderExp(){
   else cmp.textContent=prev>0?"Last month: "+inr(prev):"";
   const wh=document.getElementById("xwho");wh.innerHTML="";
   [0,1].forEach(i=>{
-    const v=sumA(list.filter(e=>e.p===i)),pc=total?Math.round(v/total*100):0;
+    const v=sumShare(list,i),pc=total?Math.round(v/total*100):0;
     const d=mkEl("div","who");
     d.appendChild(mkEl("div","wn","Paid by "+pname(i)));d.appendChild(mkEl("div","wa",inr(v)));d.appendChild(mkEl("div","wp",pc+"% of total"));
     wh.appendChild(d);
@@ -947,8 +1065,9 @@ function renderExp(){
     if(e.d!==last){xl.appendChild(mkEl("div","ngrp",nlabel(e.d)));last=e.d}
     const c=cat(e.c),row=mkEl("div","xr"),mn=mkEl("button","xmain");mn.type="button";
     mn.appendChild(msEl(c.icon,kc(c)));
+    const dup=e.n&&e.n.toLowerCase().startsWith(c.name.toLowerCase());
     const t=mkEl("span","xt");
-    t.appendChild(mkEl("b","",e.n||c.name));t.appendChild(mkEl("small","",(e.n?c.name+" · ":"")+"Paid by "+pname(e.p)));
+    t.appendChild(mkEl("b","",e.n||c.name));t.appendChild(mkEl("small","",(e.n&&!dup?c.name+" · ":"")+paidText(e)));
     mn.appendChild(t);mn.appendChild(mkEl("span","xa",inr(e.a)));
     mn.onclick=()=>startExpEdit(e);
     const del=mkIB("delete","Delete","del");
@@ -967,13 +1086,14 @@ function renderExp(){
   renderXForm();
 }
 function resetExpForm(){
-  xedit=null;
+  xedit=null;xauto="";
   document.getElementById("xa").value="";document.getElementById("xn").value="";
   document.getElementById("xd").value=todayKey;
   document.getElementById("xsave").textContent="Add expense";document.getElementById("xehead").hidden=true;
+  renderSplit(false);
 }
 function startExpEdit(e){
-  xedit=e.id;xcat=e.c;xpaid=e.p===1?1:0;
+  xedit=e.id;xcat=e.c;xpaid=e.p===2?2:(e.p===1?1:0);xsplit=typeof e.s==="number"?e.s:50;xauto="";
   document.getElementById("xa").value=String(e.a);document.getElementById("xn").value=e.n||"";document.getElementById("xd").value=e.d;
   document.getElementById("xsave").textContent="Update";document.getElementById("xehead").hidden=false;
   document.getElementById("xm").textContent="";renderXForm();
@@ -985,32 +1105,32 @@ document.getElementById("xsave").onclick=()=>{
   if(!(a>0)||a>=1e9){m.textContent="Enter an amount first.";return}
   const d=document.getElementById("xd").value||todayKey,note=document.getElementById("xn").value.trim().slice(0,60);
   const wasEdit=!!xedit;
-  if(xedit){const e=expenses.find(x=>x.id===xedit);if(e){e.a=a;e.d=d;e.n=note;e.c=xcat;e.p=xpaid}}
-  else expenses.push({id:"x"+Date.now().toString(36)+Math.random().toString(36).slice(2,5),d:d,a:a,n:note,c:xcat,p:xpaid,t:Date.now()});
+  if(xedit){const e=expenses.find(x=>x.id===xedit);if(e){e.a=a;e.d=d;e.n=note;e.c=xcat;e.p=xpaid;if(xpaid===2)e.s=xsplit;else delete e.s}}
+  else{const e={id:"x"+Date.now().toString(36)+Math.random().toString(36).slice(2,5),d:d,a:a,n:note,c:xcat,p:xpaid,t:Date.now()};if(xpaid===2)e.s=xsplit;expenses.push(e)}
   saveExp();
   const dd=new Date(d+"T00:00");if(!isNaN(dd)){xm={y:dd.getFullYear(),m:dd.getMonth()}}
   resetExpForm();renderExp();lsub();
   const msg=wasEdit?"Updated.":"Added "+inr(a)+".";m.textContent=msg;
   setTimeout(()=>{if(m.textContent===msg)m.textContent=""},1800);
+  if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
 };
 document.getElementById("xcancel").onclick=()=>{resetExpForm();document.getElementById("xm").textContent=""};
+document.getElementById("xsp").addEventListener("input",e=>{const v=parseInt(e.target.value.replace(/\D/g,""),10);if(v>=1&&v<=99){xsplit=v;renderSplit(true)}});
+document.getElementById("xa").addEventListener("input",()=>renderSplit(true));
 document.getElementById("xpv").onclick=()=>{xm=xm.m===0?{y:xm.y-1,m:11}:{y:xm.y,m:xm.m-1};renderExp()};
 document.getElementById("xnx").onclick=()=>{xm=xm.m===11?{y:xm.y+1,m:0}:{y:xm.y,m:xm.m+1};renderExp()};
-document.getElementById("xshare").onclick=async()=>{
-  const list=xmonthExp(mkey(xm.y,xm.m)),total=sumA(list);
-  if(!list.length){toast("Nothing to share yet.");return}
-  const by={};list.forEach(e=>{by[e.c]=(by[e.c]||0)+e.a});
-  const lines=[new Date(xm.y,xm.m,1).toLocaleDateString("en-IN",{month:"long",year:"numeric"})+" expenses","Total: "+inr(total),"Paid by "+pname(0)+": "+inr(sumA(list.filter(e=>e.p===0))),"Paid by "+pname(1)+": "+inr(sumA(list.filter(e=>e.p===1))),"","Where it went:"];
-  Object.entries(by).sort((a,b)=>b[1]-a[1]).forEach(([id,v])=>lines.push(cat(id).name+": "+inr(v)));
-  const text=lines.join("\n");
-  try{if(navigator.share){await navigator.share({title:"Expenses",text:text});return}}catch(e){if(e&&e.name==="AbortError")return}
-  try{await navigator.clipboard.writeText(text);toast("Summary copied.")}catch(e){toast("Couldn’t copy. Please try again.")}
-};
+function monthLabel(){return new Date(xm.y,xm.m,1).toLocaleDateString("en-IN",{month:"long",year:"numeric"})}
+function shortSummaryText(){
+  const list=xmonthExp(mkey(xm.y,xm.m)),total=sumA(list),by={};
+  list.forEach(e=>{by[e.c]=(by[e.c]||0)+e.a});
+  const L=[monthLabel()+" expenses","Total: "+inr(total),"Paid by "+pname(0)+": "+inr(sumShare(list,0)),"Paid by "+pname(1)+": "+inr(sumShare(list,1)),"","Where it went:"];
+  Object.entries(by).sort((a,b)=>b[1]-a[1]).forEach(([id,v])=>L.push(cat(id).name+": "+inr(v)));
+  return L.join("\n");
+}
 function xdays(){return new Date(xm.y,xm.m+1,0).getDate()}
 function renderXSum(){
   const list=xmonthExp(mkey(xm.y,xm.m)),total=sumA(list),n=xdays();
-  const mon=new Date(xm.y,xm.m,1).toLocaleDateString("en-IN",{month:"long",year:"numeric"});
-  document.getElementById("xsmon").textContent=mon;
+  document.getElementById("xsmon").textContent=monthLabel();
   document.getElementById("xsnx").disabled=(xm.y>_xn.getFullYear()||(xm.y===_xn.getFullYear()&&xm.m>=_xn.getMonth()));
   document.getElementById("xssub").textContent=list.length?list.length+(list.length===1?" entry":" entries"):"Nothing added yet";
   document.getElementById("xstotal").textContent=inr(total);
@@ -1038,13 +1158,12 @@ function renderXSum(){
   else{
     const g=mkEl("div","xt4");
     ["Category",pname(0),pname(1),"Total"].forEach((h,i)=>g.appendChild(mkEl("div","th"+(i?" r":""),h)));
-    const by={};list.forEach(e=>{const o=by[e.c]||(by[e.c]=[0,0]);o[e.p===1?1:0]+=e.a});
+    const by={};list.forEach(e=>{const o=by[e.c]||(by[e.c]=[0,0]);o[0]+=share(e,0);o[1]+=share(e,1)});
     Object.entries(by).sort((a,b)=>(b[1][0]+b[1][1])-(a[1][0]+a[1][1])).forEach(([id,o])=>{
       const c=cat(id);g.appendChild(mkEl("div","tc",c.name));
-      g.appendChild(mkEl("div","r",o[0]?inr(o[0]):"–"));g.appendChild(mkEl("div","r",o[1]?inr(o[1]):"–"));g.appendChild(mkEl("div","r b",inr(o[0]+o[1])));
+      g.appendChild(mkEl("div","r",o[0]?inr(Math.round(o[0]*100)/100):"–"));g.appendChild(mkEl("div","r",o[1]?inr(Math.round(o[1]*100)/100):"–"));g.appendChild(mkEl("div","r b",inr(Math.round((o[0]+o[1])*100)/100)));
     });
-    const p0=sumA(list.filter(e=>e.p!==1)),p1=sumA(list.filter(e=>e.p===1));
-    g.appendChild(mkEl("div","tc tt","Total"));g.appendChild(mkEl("div","r tt",inr(p0)));g.appendChild(mkEl("div","r tt",inr(p1)));g.appendChild(mkEl("div","r b tt",inr(total)));
+    g.appendChild(mkEl("div","tc tt","Total"));g.appendChild(mkEl("div","r tt",inr(sumShare(list,0))));g.appendChild(mkEl("div","r tt",inr(sumShare(list,1))));g.appendChild(mkEl("div","r b tt",inr(total)));
     tb.appendChild(g);
   }
   const tp=document.getElementById("xstop");tp.innerHTML="";
@@ -1053,31 +1172,33 @@ function renderXSum(){
     const c=cat(e.c),row=mkEl("div","xr xs");
     row.appendChild(msEl(c.icon,kc(c)));
     const t=mkEl("span","xt");t.appendChild(mkEl("b","",e.n||c.name));
-    t.appendChild(mkEl("small","",new Date(e.d+"T00:00").toLocaleDateString("en-IN",{day:"numeric",month:"short"})+" · Paid by "+pname(e.p)));
+    t.appendChild(mkEl("small","",new Date(e.d+"T00:00").toLocaleDateString("en-IN",{day:"numeric",month:"short"})+" · "+paidText(e)));
     row.appendChild(t);row.appendChild(mkEl("span","xa",inr(e.a)));tp.appendChild(row);
   });
 }
 function fullSummaryText(){
   const list=xmonthExp(mkey(xm.y,xm.m)),total=sumA(list),n=xdays();
-  const mon=new Date(xm.y,xm.m,1).toLocaleDateString("en-IN",{month:"long",year:"numeric"});
-  const a=sumA(list.filter(e=>e.p!==1)),b=total-a,isNow=(xm.y===_xn.getFullYear()&&xm.m===_xn.getMonth()),span=isNow?_xn.getDate():n;
-  const L=[mon+" expenses","Total: "+inr(total)+" ("+list.length+" entries)","Average per day: "+inr(Math.round(total/span)),"","Paid by "+pname(0)+": "+inr(a),"Paid by "+pname(1)+": "+inr(b),"","By category:"];
-  const by={};list.forEach(e=>{const o=by[e.c]||(by[e.c]=[0,0]);o[e.p===1?1:0]+=e.a});
-  Object.entries(by).sort((x,y)=>(y[1][0]+y[1][1])-(x[1][0]+x[1][1])).forEach(([id,o])=>L.push(cat(id).name+": "+inr(o[0]+o[1])+" ("+pname(0)+" "+inr(o[0])+", "+pname(1)+" "+inr(o[1])+")"));
+  const isNow=(xm.y===_xn.getFullYear()&&xm.m===_xn.getMonth()),span=isNow?_xn.getDate():n;
+  const L=[monthLabel()+" expenses","Total: "+inr(total)+" ("+list.length+" entries)","Average per day: "+inr(Math.round(total/span)),"","Paid by "+pname(0)+": "+inr(sumShare(list,0)),"Paid by "+pname(1)+": "+inr(sumShare(list,1)),"","By category:"];
+  const by={};list.forEach(e=>{const o=by[e.c]||(by[e.c]=[0,0]);o[0]+=share(e,0);o[1]+=share(e,1)});
+  Object.entries(by).sort((x,y)=>(y[1][0]+y[1][1])-(x[1][0]+x[1][1])).forEach(([id,o])=>L.push(cat(id).name+": "+inr(Math.round((o[0]+o[1])*100)/100)+" ("+pname(0)+" "+inr(Math.round(o[0]*100)/100)+", "+pname(1)+" "+inr(Math.round(o[1]*100)/100)+")"));
   L.push("","Biggest expenses:");
-  list.slice().sort((x,y)=>y.a-x.a).slice(0,5).forEach(e=>L.push(inr(e.a)+" - "+(e.n||cat(e.c).name)+" ("+new Date(e.d+"T00:00").toLocaleDateString("en-IN",{day:"numeric",month:"short"})+", "+pname(e.p)+")"));
+  list.slice().sort((x,y)=>y.a-x.a).slice(0,5).forEach(e=>L.push(inr(e.a)+" - "+(e.n||cat(e.c).name)+" ("+new Date(e.d+"T00:00").toLocaleDateString("en-IN",{day:"numeric",month:"short"})+", "+paidText(e)+")"));
   return L.join("\n");
 }
+function shareMonth(full){
+  if(!xmonthExp(mkey(xm.y,xm.m)).length){toast("Nothing to share yet.");return}
+  shareText(full?fullSummaryText():shortSummaryText(),"Expenses summary");
+}
+document.getElementById("xgear").onclick=()=>go("xsettings");
+document.getElementById("xsetback").onclick=()=>back("expenses");
 document.getElementById("xfull").onclick=()=>go("xsummary");
 document.getElementById("xsback").onclick=()=>back("expenses");
+document.getElementById("xshare").onclick=()=>shareMonth(false);
+document.getElementById("xshare2").onclick=()=>shareMonth(true);
+document.getElementById("xsshare").onclick=()=>shareMonth(true);
 document.getElementById("xspv").onclick=()=>{xm=xm.m===0?{y:xm.y-1,m:11}:{y:xm.y,m:xm.m-1};renderXSum()};
 document.getElementById("xsnx").onclick=()=>{xm=xm.m===11?{y:xm.y+1,m:0}:{y:xm.y,m:xm.m+1};renderXSum()};
-document.getElementById("xsshare").onclick=async()=>{
-  if(!xmonthExp(mkey(xm.y,xm.m)).length){toast("Nothing to share yet.");return}
-  const text=fullSummaryText();
-  try{if(navigator.share){await navigator.share({title:"Expenses summary",text:text});return}}catch(e){if(e&&e.name==="AbortError")return}
-  try{await navigator.clipboard.writeText(text);toast("Summary copied.")}catch(e){toast("Couldn’t copy. Please try again.")}
-};
 document.getElementById("t3").onclick=()=>go("expenses");
 document.getElementById("xback").onclick=()=>back("launch");
 document.getElementById("xd").value=todayKey;
