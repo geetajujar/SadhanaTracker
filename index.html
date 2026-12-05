@@ -275,6 +275,14 @@ select{height:38px;border:none;border-radius:8px;background:var(--field);color:v
 .dtx{flex:1;min-width:0}.dtx small{display:block;color:var(--mute);font-size:12px}
 .dtx div{white-space:pre-wrap;overflow-wrap:anywhere;font-size:16px}
 .ocard.ofull{grid-column:1/-1}
+.tsec{margin:18px 4px 8px;font-size:12px;font-weight:500;color:var(--accent);text-transform:uppercase;letter-spacing:.6px}
+.tsec2{display:flex;align-items:center;justify-content:space-between;padding:6px 16px 10px;font-size:12px;font-weight:500;color:var(--accent);text-transform:uppercase;letter-spacing:.6px}
+.tlistin{padding:0 12px 96px}
+.tmenu{position:fixed;right:max(16px,calc(50% - 264px));bottom:calc(88px + env(safe-area-inset-bottom,0px));background:var(--bar);border-radius:14px;box-shadow:0 6px 18px rgba(0,0,0,.4);z-index:7;overflow:hidden;min-width:210px;animation:rowIn .18s}
+.tmenu button{display:flex;align-items:center;gap:14px;width:100%;padding:14px 18px;text-align:left;font-size:15px}
+.tmenu button+button{border-top:1px solid var(--line)}
+.tmenu button:hover{background:var(--hover)}.tmenu .ms{color:var(--accent);font-size:22px}
+.tmenu small{display:block;font-size:12px;color:var(--mute)}
 </style>
 
 
@@ -301,6 +309,28 @@ select{height:38px;border:none;border-radius:8px;background:var(--field);color:v
 <div id="tlist"></div>
 </div>
 
+<div id="trpv" hidden>
+<div class="abar"><button class="ib" id="trpback" aria-label="Back"><span class="ms">arrow_back</span></button><div class="bt"><div class="bh" id="trptitle">Trip</div></div><button class="ib" id="trpedit" aria-label="Edit trip"><span class="ms">edit</span></button><button class="ib del" id="trpdel" aria-label="Delete trip"><span class="ms">delete</span></button></div>
+<div id="trpbody"></div>
+</div>
+
+<div id="trpf" hidden>
+<div class="abar"><button class="ib" id="pfback" aria-label="Close"><span class="ms">close</span></button><div class="bt"><div class="bh" id="pftitle">New trip</div></div><button class="btn b-fill sm" id="pfsave">Save</button></div>
+<section class="card">
+<div class="sub">A trip is a city or area where you covered several places, like Hampi or Coorg. You add the places inside it next.</div>
+<div class="fld"><span class="ms">luggage</span><input id="pfn" type="text" placeholder="Where did you go? e.g. Hampi" maxlength="80" autocomplete="off"></div>
+<div class="fld"><span class="ms">map</span><input id="pfl" type="text" placeholder="State or country (optional)" maxlength="80" autocomplete="off"></div>
+<div class="xlab">From</div>
+<input id="pfd1" type="date">
+<div class="xlab">To (optional)</div>
+<input id="pfd2" type="date">
+<div class="xlab">Where we stayed</div>
+<div class="fld"><span class="ms">hotel</span><input id="pfh" type="text" placeholder="Hotel or homestay for the trip" maxlength="80" autocomplete="off"></div>
+<div class="xlab">Trip notes</div>
+<textarea class="tarea" id="pfnt" rows="3" maxlength="800" placeholder="Best time to go, how we travelled, tips"></textarea>
+</section>
+</div>
+
 <div id="trd" hidden>
 <div class="abar"><button class="ib" id="tdback" aria-label="Back"><span class="ms">arrow_back</span></button><div class="bt"><div class="bh" id="tdtitle">Place</div></div><button class="ib" id="tdedit" aria-label="Edit"><span class="ms">edit</span></button><button class="ib del" id="tddel" aria-label="Delete"><span class="ms">delete</span></button></div>
 <div id="tdbody"></div>
@@ -311,6 +341,7 @@ select{height:38px;border:none;border-radius:8px;background:var(--field);color:v
 <section class="card">
 <div class="fld"><span class="ms">place</span><input id="tn" type="text" placeholder="Place name" maxlength="80" autocomplete="off"></div>
 <div class="fld"><span class="ms">map</span><input id="tl" type="text" placeholder="Where is it? (town, state)" maxlength="80" autocomplete="off"></div>
+<div id="ttripwrap"><div class="xlab">Part of a trip</div><div class="xchips" id="ttrip"></div></div>
 <div class="xlab">Kind of place</div>
 <div class="xchips" id="tty"></div>
 <div class="xlab">Date visited</div>
@@ -355,7 +386,7 @@ select{height:38px;border:none;border-radius:8px;background:var(--field);color:v
 
 <section class="card">
 <div class="ch"><span class="ms">backup</span><h2>Backup</h2></div>
-<div class="sub">Keep a copy of everything (sadhana, notes, expenses and travel places) so you never lose your history. Photos stay on this phone and are not part of the backup text. Copy it, save it in Notes or WhatsApp, and paste it back here to restore.</div>
+<div class="sub">Keep a copy of everything (sadhana, notes, expenses, trips and places) so you never lose your history. Photos stay on this phone and are not part of the backup text. Copy it, save it in Notes or WhatsApp, and paste it back here to restore.</div>
 <div class="btns"><button class="btn b-tonal" id="bk"><span class="ms">content_copy</span>Show my backup</button><button class="btn b-out" id="rs"><span class="ms">restore</span>Restore from text</button></div>
 <textarea id="bt" rows="4" hidden spellcheck="false"></textarea>
 <div class="msg" id="bm"></div>
@@ -532,7 +563,8 @@ select{height:38px;border:none;border-radius:8px;background:var(--field);color:v
 </div>
 </div>
 
-<button class="fab" id="tplus" aria-label="Add a place" title="Add a place" hidden><span class="ms">add</span></button>
+<button class="fab" id="tplus" aria-label="Add" title="Add" hidden><span class="ms">add</span></button>
+<div class="tmenu" id="tmenu" hidden><button id="tmtrip"><span class="ms">luggage</span><span>New trip<small>A city or area with several places</small></span></button><button id="tmplace"><span class="ms">place</span><span>Single place<small>One place on its own</small></span></button></div>
 <button class="fab" id="plus" aria-label="Add or remove practices" title="Add or remove practices" hidden><span class="ms">add</span></button>
 <div id="toast" class="toast" hidden></div>
 
@@ -889,9 +921,10 @@ function lsub(){
   document.getElementById("t3m").textContent=inr(_mt);
   document.getElementById("t3s").textContent=expenses.length?"spent this month":"Track what you spend";
   document.getElementById("t4m").textContent=String(places.length);
-  document.getElementById("t4s").textContent=places.length===1?"place remembered":"places remembered";
-  const _lp=places.slice().sort((a,b)=>(b.t||0)-(a.t||0))[0];
-  document.getElementById("t4p").textContent=_lp?"Latest: "+_lp.n+(_lp.loc?", "+_lp.loc:""):"Save the places you visit, with photos, food and stay";
+  document.getElementById("t4s").textContent=(places.length===1?"place":"places")+" saved"+(trips.length?" · "+trips.length+(trips.length===1?" trip":" trips"):"");
+  const _lt=trips.slice().sort((a,b)=>(b.t||0)-(a.t||0))[0],_lp=places.filter(p=>!tripOf(p)).sort((a,b)=>(b.t||0)-(a.t||0))[0];
+  const _lx=_lt&&(!_lp||(_lt.t||0)>=(_lp.t||0))?_lt:_lp;
+  document.getElementById("t4p").textContent=_lx?"Latest: "+_lx.n+(_lx.loc?", "+_lx.loc:""):"Save your trips and places, with photos, food and stay";
   document.getElementById("t3p").textContent=_ml.length?"Paid by "+pname(0)+" "+inr(sumShare(_ml,0))+", "+pname(1)+" "+inr(sumShare(_ml,1)):"Add your first expense";
 }
 function showView(v,dir){
@@ -902,7 +935,10 @@ function showView(v,dir){
   document.getElementById("trv").hidden=v!=="travel";
   document.getElementById("trd").hidden=v!=="tdetail";
   document.getElementById("trf").hidden=v!=="tform";
-  document.getElementById("tplus").hidden=v!=="travel";
+  document.getElementById("trpv").hidden=v!=="trip";
+  document.getElementById("trpf").hidden=v!=="tripform";
+  document.getElementById("tplus").hidden=!(v==="travel"||v==="trip");
+  document.getElementById("tmenu").hidden=true;
   document.getElementById("expv").hidden=v!=="expenses";
   document.getElementById("xsv").hidden=v!=="xsummary";
   document.getElementById("xset").hidden=v!=="xsettings";
@@ -913,11 +949,12 @@ function showView(v,dir){
   if(v==="xsummary")renderXSum();
   if(v==="travel")renderTravel();
   if(v==="tdetail")renderDetail();
+  if(v==="trip")renderTrip();
   if(v==="xsettings")document.getElementById("xsetmon").textContent="Month: "+monthLabel();
   if(v==="settings"){cal();renderPrac()}
   document.getElementById("plus").hidden=v!=="tracker";
   if(dir!=="none"){
-    const el=document.getElementById({launch:"launch",tracker:"home",settings:"settings",notes:"notesv",expenses:"expv",xsummary:"xsv",xsettings:"xset",appset:"aset",travel:"trv",tdetail:"trd",tform:"trf"}[v]);
+    const el=document.getElementById({launch:"launch",tracker:"home",settings:"settings",notes:"notesv",expenses:"expv",xsummary:"xsv",xsettings:"xset",appset:"aset",travel:"trv",tdetail:"trd",tform:"trf",trip:"trpv",tripform:"trpf"}[v]);
     el.classList.remove("v-fwd","v-back");void el.offsetWidth;el.classList.add(dir==="back"?"v-back":"v-fwd");
   }
   window.scrollTo(0,0);
@@ -946,7 +983,7 @@ document.getElementById("menu").onclick=()=>back("launch");
 document.getElementById("nback").onclick=()=>back("launch");
 const bt=document.getElementById("bt"),bm=document.getElementById("bm");
 document.getElementById("bk").onclick=()=>{
-  bt.value=JSON.stringify({v:2,log:log,practices:prac,notes:notes,expenses:expenses,xn:xn,name:myName,places:places});bt.hidden=false;bt.select();
+  bt.value=JSON.stringify({v:2,log:log,practices:prac,notes:notes,expenses:expenses,xn:xn,name:myName,places:places,trips:trips});bt.hidden=false;bt.select();
   bm.textContent="Copy this text and keep it safe in Notes or WhatsApp.";
   try{navigator.clipboard.writeText(bt.value).then(()=>{bm.textContent="Backup copied. Paste it into Notes or WhatsApp to keep it safe."},()=>{})}catch(e){}
 };
@@ -961,7 +998,8 @@ document.getElementById("rs").onclick=()=>{
       if(Array.isArray(d.expenses)){expenses=d.expenses.filter(x=>x&&x.id&&typeof x.a==="number"&&typeof x.d==="string").map(x=>({id:String(x.id),d:String(x.d).slice(0,10),a:x.a,n:String(x.n||"").slice(0,60),c:String(x.c||"other"),p:x.p===2?2:(x.p===1?1:0),...(x.p===2&&typeof x.s==="number"?{s:Math.min(99,Math.max(1,Math.round(x.s)))}:{}),t:typeof x.t==="number"?x.t:Date.now()}));saveExp()}
       if(d.xn&&typeof d.xn==="object"&&!Array.isArray(d.xn)){xn={b:String(d.xn.b||"").slice(0,24)};try{localStorage.setItem(XNKEY,JSON.stringify(xn))}catch(x){}document.getElementById("pname2").value=xn.b}
       if(typeof d.name==="string"){myName=d.name.slice(0,24);try{localStorage.setItem(NMKEY,myName)}catch(x){}document.getElementById("myname").value=myName}
-      if(Array.isArray(d.places)){places=d.places.filter(x=>x&&x.id&&typeof x.n==="string").map(x=>({id:String(x.id),n:String(x.n).slice(0,80),loc:String(x.loc||"").slice(0,80),ty:String(x.ty||"other"),d:String(x.d||"").slice(0,10),w:String(x.w||""),h:String(x.h||"").slice(0,80),f:String(x.f||"").slice(0,600),l:String(x.l||"").slice(0,600),nt:String(x.nt||"").slice(0,800),r:Math.min(5,Math.max(0,Math.round(+x.r||0))),ph:Array.isArray(x.ph)?x.ph.map(String).slice(0,2):[],t:typeof x.t==="number"?x.t:Date.now()}));savePlaces()}
+      if(Array.isArray(d.trips)){trips=d.trips.filter(x=>x&&x.id&&typeof x.n==="string").map(x=>({id:String(x.id),n:String(x.n).slice(0,80),loc:String(x.loc||"").slice(0,80),d1:String(x.d1||"").slice(0,10),d2:String(x.d2||"").slice(0,10),h:String(x.h||"").slice(0,80),nt:String(x.nt||"").slice(0,800),t:typeof x.t==="number"?x.t:Date.now()}));saveTrips()}
+      if(Array.isArray(d.places)){places=d.places.filter(x=>x&&x.id&&typeof x.n==="string").map(x=>({id:String(x.id),n:String(x.n).slice(0,80),loc:String(x.loc||"").slice(0,80),ty:String(x.ty||"other"),d:String(x.d||"").slice(0,10),w:String(x.w||""),h:String(x.h||"").slice(0,80),f:String(x.f||"").slice(0,600),l:String(x.l||"").slice(0,600),nt:String(x.nt||"").slice(0,800),r:Math.min(5,Math.max(0,Math.round(+x.r||0))),ph:Array.isArray(x.ph)?x.ph.map(String).slice(0,2):[],tr:String(x.tr||"").slice(0,40),t:typeof x.t==="number"?x.t:Date.now()}));savePlaces()}
       if(Array.isArray(d.practices)){prac=d.practices.filter(x=>x&&x.id&&x.name).map(x=>({id:String(x.id),name:String(x.name),icon:String(x.icon||"self_improvement"),...(x.group?{group:String(x.group)}:{}),...(x.gicon?{gicon:String(x.gicon)}:{})}));savePrac();buildP()}
     }else log=d;
     save();render();bt.hidden=true;bt.value="";bm.textContent="Backup restored.";
@@ -1294,16 +1332,30 @@ document.getElementById("xshare2").onclick=()=>shareMonth(true);
 document.getElementById("xsshare").onclick=()=>shareMonth(true);
 document.getElementById("xspv").onclick=()=>{xm=xm.m===0?{y:xm.y-1,m:11}:{y:xm.y,m:xm.m-1};renderXSum()};
 document.getElementById("xsnx").onclick=()=>{xm=xm.m===11?{y:xm.y+1,m:0}:{y:xm.y,m:xm.m+1};renderXSum()};
-const TKEY="sadhana-places-v1";
+const TKEY="sadhana-places-v1",TRKEY="sadhana-trips-v1";
 let places=[];try{places=JSON.parse(localStorage.getItem(TKEY))}catch(e){}
 if(!Array.isArray(places))places=[];
 places=places.filter(x=>x&&x.id&&typeof x.n==="string");
+let trips=[];try{trips=JSON.parse(localStorage.getItem(TRKEY))}catch(e){}
+if(!Array.isArray(trips))trips=[];
+trips=trips.filter(x=>x&&x.id&&typeof x.n==="string");
+function saveTrips(){try{localStorage.setItem(TRKEY,JSON.stringify(trips))}catch(e){toast("Couldn’t save. Phone storage may be full.")}}
+function tripOf(p){return p&&p.tr?(trips.find(t=>t.id===p.tr)||null):null}
+function tripPlaces(id){return places.filter(p=>p.tr===id).sort((a,b)=>(a.d||"")<(b.d||"")?-1:(a.d||"")>(b.d||"")?1:(a.t||0)-(b.t||0))}
 function savePlaces(){try{localStorage.setItem(TKEY,JSON.stringify(places))}catch(e){toast("Couldn’t save. Phone storage may be full.")}}
 const TYPES=[{id:"temple",name:"Temple",icon:"temple_hindu"},{id:"trek",name:"Trek",icon:"hiking"},{id:"land",name:"Landscape",icon:"landscape"},{id:"beach",name:"Beach",icon:"beach_access"},{id:"heritage",name:"Heritage",icon:"castle"},{id:"city",name:"City",icon:"location_city"},{id:"wild",name:"Wildlife",icon:"pets"},{id:"other",name:"Other",icon:"explore"}];
 const WEATHER=[{id:"sun",name:"Sunny",icon:"sunny"},{id:"cloud",name:"Cloudy",icon:"cloud"},{id:"rain",name:"Rainy",icon:"rainy"},{id:"cold",name:"Cold",icon:"ac_unit"},{id:"hot",name:"Hot",icon:"thermostat"},{id:"mist",name:"Misty",icon:"foggy"},{id:"wind",name:"Windy",icon:"air"}];
 function tyOf(id){return TYPES.find(t=>t.id===id)||TYPES[TYPES.length-1]}
 function weOf(id){return WEATHER.find(w=>w.id===id)||null}
 function fmtDate(d){const x=new Date(d+"T00:00");return isNaN(x)?"":x.toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"})}
+function fmtRange(a,b){
+  if(!a)return "";
+  const x=new Date(a+"T00:00"),y=b?new Date(b+"T00:00"):null;
+  if(isNaN(x))return "";
+  if(!y||isNaN(y)||y<x||b===a)return fmtDate(a);
+  const days=Math.round((y-x)/86400000)+1,same=x.getFullYear()===y.getFullYear()&&x.getMonth()===y.getMonth();
+  return (same?x.getDate():x.toLocaleDateString("en-IN",{day:"numeric",month:"short"}))+" – "+fmtDate(b)+" ("+days+" days)";
+}
 /* photos live in IndexedDB (much roomier than localStorage) */
 let _dbp=null;
 function pdb(){
@@ -1333,37 +1385,80 @@ function compress(file){
   });
 }
 /* list */
-let tfilter="all",tquery="",curPlace=null;
-function matchQ(p,q){return [p.n,p.loc,p.h,p.f,p.l,p.nt].some(v=>v&&String(v).toLowerCase().includes(q))}
+let tfilter="all",tquery="",curPlace=null,curTrip=null;
+function matchQ(p,q){const t=tripOf(p);return [p.n,p.loc,p.h,p.f,p.l,p.nt,t&&t.n].some(v=>v&&String(v).toLowerCase().includes(q))}
+function thumb(photoId,icon){
+  const th=mkEl("span","tth");
+  if(photoId){const im=document.createElement("img");im.alt="";th.appendChild(im);photoURL(photoId).then(u=>{if(u)im.src=u;else{im.remove();th.appendChild(msEl(icon))}})}
+  else th.appendChild(msEl(icon));
+  return th;
+}
+function placeCard(p,showTrip){
+  const ty=tyOf(p.ty),b=mkEl("button","tcard");b.type="button";
+  b.appendChild(thumb(p.ph&&p.ph[0],ty.icon));
+  const inf=mkEl("span","tinfo");inf.appendChild(mkEl("b","",p.n));
+  const tr=showTrip?tripOf(p):null,sub=[tr?tr.n:"",p.loc].filter(Boolean).join(" · ");
+  if(sub)inf.appendChild(mkEl("span","tl",sub));
+  const mt=mkEl("span","tmeta"),pill=mkEl("span","tpill");pill.appendChild(msEl(ty.icon));pill.appendChild(document.createTextNode(ty.name));mt.appendChild(pill);
+  if(p.d)mt.appendChild(mkEl("span","",fmtDate(p.d)));
+  if(p.r)mt.appendChild(mkEl("span","","★".repeat(p.r)));
+  inf.appendChild(mt);b.appendChild(inf);
+  b.onclick=()=>{curPlace=p.id;go("tdetail")};
+  return b;
+}
+function tripCard(t){
+  const ps=tripPlaces(t.id),cov=ps.find(p=>p.ph&&p.ph[0]),b=mkEl("button","tcard");b.type="button";
+  b.appendChild(thumb(cov?cov.ph[0]:null,"luggage"));
+  const inf=mkEl("span","tinfo");inf.appendChild(mkEl("b","",t.n));
+  if(t.loc)inf.appendChild(mkEl("span","tl",t.loc));
+  const mt=mkEl("span","tmeta"),pill=mkEl("span","tpill");pill.appendChild(msEl("place"));pill.appendChild(document.createTextNode(ps.length+(ps.length===1?" place":" places")));mt.appendChild(pill);
+  const rg=fmtRange(t.d1,t.d2);if(rg)mt.appendChild(mkEl("span","",rg));
+  inf.appendChild(mt);b.appendChild(inf);
+  b.onclick=()=>{curTrip=t.id;go("trip")};
+  return b;
+}
 function renderTravel(){
-  document.getElementById("trsub").textContent=places.length?places.length+(places.length===1?" place":" places"):"Nothing saved yet";
+  const sub=[trips.length?trips.length+(trips.length===1?" trip":" trips"):"",places.length?places.length+(places.length===1?" place":" places"):""].filter(Boolean).join(" · ");
+  document.getElementById("trsub").textContent=sub||"Nothing saved yet";
   const fil=document.getElementById("tfil");fil.innerHTML="";
   const chip=(id,label,icon)=>{const b=mkEl("button","xc"+(tfilter===id?" on":""));b.type="button";if(icon)b.appendChild(msEl(icon));b.appendChild(document.createTextNode(label));b.onclick=()=>{tfilter=id;renderTravel()};fil.appendChild(b)};
   if(places.length){chip("all","All");TYPES.forEach(t=>{const n=places.filter(p=>p.ty===t.id).length;if(n)chip(t.id,t.name+" "+n,t.icon)})}
-  const q=tquery.trim().toLowerCase();
-  const list=places.filter(p=>(tfilter==="all"||p.ty===tfilter)&&(!q||matchQ(p,q))).sort((a,b)=>(b.d||"")<(a.d||"")?-1:(b.d||"")>(a.d||"")?1:b.t-a.t);
+  const q=tquery.trim().toLowerCase(),filtering=!!q||tfilter!=="all";
   const tl=document.getElementById("tlist");tl.innerHTML="";
-  if(!list.length){
+  if(!places.length&&!trips.length){
     const e=mkEl("div","empty");e.appendChild(msEl("explore"));
-    e.appendChild(mkEl("div","",places.length?"No places match":"Save the places you visit"));
-    if(!places.length)e.appendChild(mkEl("div","sub","Tap + to add your first place, with photos, food, stay and what you liked."));
+    e.appendChild(mkEl("div","","Save your trips and places"));
+    e.appendChild(mkEl("div","sub","Tap + to add a trip, like a city, and then the places you covered there."));
     tl.appendChild(e);return;
   }
-  list.forEach(p=>{
-    const ty=tyOf(p.ty),b=mkEl("button","tcard");b.type="button";
-    const th=mkEl("span","tth");
-    if(p.ph&&p.ph[0]){const im=document.createElement("img");im.alt="";th.appendChild(im);photoURL(p.ph[0]).then(u=>{if(u)im.src=u;else{im.remove();th.appendChild(msEl(ty.icon))}})}
-    else th.appendChild(msEl(ty.icon));
-    const inf=mkEl("span","tinfo");inf.appendChild(mkEl("b","",p.n));
-    if(p.loc)inf.appendChild(mkEl("span","tl",p.loc));
-    const mt=mkEl("span","tmeta"),pill=mkEl("span","tpill");pill.appendChild(msEl(ty.icon));pill.appendChild(document.createTextNode(ty.name));mt.appendChild(pill);
-    if(p.d)mt.appendChild(mkEl("span","",fmtDate(p.d)));
-    if(p.r)mt.appendChild(mkEl("span","",""+"★".repeat(p.r)));
-    inf.appendChild(mt);
-    b.appendChild(th);b.appendChild(inf);
-    b.onclick=()=>{curPlace=p.id;go("tdetail")};
-    tl.appendChild(b);
-  });
+  if(filtering){
+    const list=places.filter(p=>(tfilter==="all"||p.ty===tfilter)&&(!q||matchQ(p,q))).sort((a,b)=>(b.d||"")<(a.d||"")?-1:(b.d||"")>(a.d||"")?1:(b.t||0)-(a.t||0));
+    if(!list.length){const e=mkEl("div","empty");e.appendChild(msEl("explore"));e.appendChild(mkEl("div","","No places match"));tl.appendChild(e);return}
+    list.forEach(p=>tl.appendChild(placeCard(p,true)));return;
+  }
+  trips.slice().sort((a,b)=>(b.d1||"")<(a.d1||"")?-1:(b.d1||"")>(a.d1||"")?1:(b.t||0)-(a.t||0)).forEach(t=>tl.appendChild(tripCard(t)));
+  const solo=places.filter(p=>!tripOf(p)).sort((a,b)=>(b.d||"")<(a.d||"")?-1:(b.d||"")>(a.d||"")?1:(b.t||0)-(a.t||0));
+  if(solo.length){tl.appendChild(mkEl("div","tsec",trips.length?"Other places":"Places"));solo.forEach(p=>tl.appendChild(placeCard(p,false)))}
+}
+/* trip page */
+function renderTrip(){
+  const t=trips.find(x=>x.id===curTrip),body=document.getElementById("trpbody");body.innerHTML="";
+  if(!t){document.getElementById("trptitle").textContent="Trip";body.appendChild(mkEl("div","sub","This trip was removed."));return}
+  document.getElementById("trptitle").textContent=t.n;
+  const ps=tripPlaces(t.id),c=mkEl("section","card");
+  const rg=fmtRange(t.d1,t.d2);
+  if(rg)c.appendChild(drow("event","When",rg));
+  if(t.loc)c.appendChild(drow("map","Where",t.loc));
+  if(t.h)c.appendChild(drow("hotel","Where we stayed",t.h));
+  if(t.nt)c.appendChild(drow("edit_note","Trip notes",t.nt));
+  if(c.childNodes.length)body.appendChild(c);
+  const head=mkEl("div","tsec2");head.appendChild(mkEl("span","","Places"+(ps.length?" · "+ps.length:"")));
+  const add=mkEl("button","btn b-fill sm");add.type="button";add.appendChild(msEl("add"));add.appendChild(document.createTextNode("Add place"));add.onclick=()=>openForm(null,t.id);head.appendChild(add);
+  body.appendChild(head);
+  const list=mkEl("div","tlistin");
+  if(!ps.length){const e=mkEl("div","empty");e.appendChild(msEl("place"));e.appendChild(mkEl("div","","Add the places you covered here"));list.appendChild(e)}
+  else ps.forEach(p=>list.appendChild(placeCard(p,false)));
+  body.appendChild(list);
 }
 /* detail */
 function drow(icon,label,text){
@@ -1379,7 +1474,8 @@ function renderDetail(){
     p.ph.forEach(id=>{const im=document.createElement("img");im.alt=p.n;w.appendChild(im);photoURL(id).then(u=>{if(u)im.src=u;else im.remove()})});
     body.appendChild(w);
   }
-  const c=mkEl("section","card"),ty=tyOf(p.ty),we=weOf(p.w);
+  const c=mkEl("section","card"),ty=tyOf(p.ty),we=weOf(p.w),tr=tripOf(p);
+  if(tr)c.appendChild(drow("luggage","Trip",tr.n));
   if(p.loc)c.appendChild(drow("map","Where",p.loc));
   if(p.d)c.appendChild(drow("event","Visited",fmtDate(p.d)));
   c.appendChild(drow(ty.icon,"Kind of place",ty.name));
@@ -1392,8 +1488,14 @@ function renderDetail(){
   body.appendChild(c);
 }
 /* form */
-let fId=null,fType="temple",fWeather="",fRating=0,fPhotos=[],fRemoved=[];
+let fId=null,fTrip="",fType="temple",fWeather="",fRating=0,fPhotos=[],fRemoved=[];
 function renderForm(){
+  const tw=document.getElementById("ttripwrap");tw.hidden=!trips.length;
+  const tt=document.getElementById("ttrip");tt.innerHTML="";
+  if(trips.length){
+    const none=mkEl("button","xc"+(!fTrip?" on":""),"None");none.type="button";none.onclick=()=>{fTrip="";renderForm()};tt.appendChild(none);
+    trips.forEach(t=>{const b=mkEl("button","xc"+(fTrip===t.id?" on":""));b.type="button";b.appendChild(msEl("luggage"));b.appendChild(document.createTextNode(t.n));b.onclick=()=>{fTrip=t.id;renderForm()};tt.appendChild(b)});
+  }
   const ty=document.getElementById("tty");ty.innerHTML="";
   TYPES.forEach(t=>{const b=mkEl("button","xc"+(fType===t.id?" on":""));b.type="button";b.appendChild(msEl(t.icon));b.appendChild(document.createTextNode(t.name));b.onclick=()=>{fType=t.id;renderForm()};ty.appendChild(b)});
   const we=document.getElementById("twe");we.innerHTML="";
@@ -1414,11 +1516,11 @@ function renderForm(){
     a.onclick=()=>document.getElementById("tfile").click();ph.appendChild(a);
   }
 }
-function openForm(p){
-  fId=p?p.id:null;fType=p?p.ty||"other":"temple";fWeather=p&&p.w?p.w:"";fRating=p&&p.r?p.r:0;fRemoved=[];
+function openForm(p,tripId){
+  fId=p?p.id:null;fTrip=p?(p.tr||""):(tripId||"");const tr0=trips.find(t=>t.id===fTrip);fType=p?p.ty||"other":"temple";fWeather=p&&p.w?p.w:"";fRating=p&&p.r?p.r:0;fRemoved=[];
   fPhotos=(p&&p.ph||[]).map(id=>({id:id,url:urlCache[id]||null,isNew:false}));
   const g=i=>document.getElementById(i);
-  g("tn").value=p?p.n:"";g("tl").value=p&&p.loc||"";g("td").value=p&&p.d||todayKey;
+  g("tn").value=p?p.n:"";g("tl").value=p?(p.loc||""):(tr0?[tr0.n,tr0.loc].filter(Boolean).join(", "):"");g("td").value=(p&&p.d)||(tr0&&tr0.d1)||todayKey;
   g("th").value=p&&p.h||"";g("tf").value=p&&p.f||"";g("tk").value=p&&p.l||"";g("tnt").value=p&&p.nt||"";
   g("tftitle").textContent=p?"Edit place":"Add place";
   renderForm();go("tform");
@@ -1439,7 +1541,7 @@ document.getElementById("tfsave").onclick=async()=>{
     ids.push(p.id);
   }
   for(const id of fRemoved){try{await delPhoto(id)}catch(e){}delete urlCache[id]}
-  const rec={n:name,loc:g("tl").value.trim(),ty:fType,d:g("td").value||todayKey,w:fWeather,h:g("th").value.trim(),f:g("tf").value.trim(),l:g("tk").value.trim(),nt:g("tnt").value.trim(),r:fRating,ph:ids};
+  const rec={n:name,loc:g("tl").value.trim(),ty:fType,d:g("td").value||todayKey,tr:fTrip,w:fWeather,h:g("th").value.trim(),f:g("tf").value.trim(),l:g("tk").value.trim(),nt:g("tnt").value.trim(),r:fRating,ph:ids};
   if(fId){const p=places.find(x=>x.id===fId);if(p)Object.assign(p,rec)}
   else{rec.id="t"+Date.now().toString(36)+Math.random().toString(36).slice(2,5);rec.t=Date.now();places.push(rec);curPlace=rec.id}
   savePlaces();lsub();btn.disabled=false;
@@ -1449,7 +1551,45 @@ document.getElementById("tfsave").onclick=async()=>{
 document.getElementById("tfback").onclick=()=>back("travel");
 document.getElementById("tdback").onclick=()=>back("travel");
 document.getElementById("trback").onclick=()=>back("launch");
-document.getElementById("tplus").onclick=()=>openForm(null);
+let fTripId=null;
+function openTripForm(t){
+  fTripId=t?t.id:null;const g=i=>document.getElementById(i);
+  g("pfn").value=t?t.n:"";g("pfl").value=t&&t.loc||"";g("pfd1").value=t&&t.d1||todayKey;g("pfd2").value=t&&t.d2||"";g("pfh").value=t&&t.h||"";g("pfnt").value=t&&t.nt||"";
+  g("pftitle").textContent=t?"Edit trip":"New trip";
+  go("tripform");
+}
+function goReplace(v){try{history.replaceState({v:v,d:depth},"")}catch(e){}curView=v;showView(v,"fwd")}
+document.getElementById("pfsave").onclick=()=>{
+  const g=i=>document.getElementById(i),name=g("pfn").value.trim();
+  if(!name){toast("Add where you went first.");g("pfn").focus();return}
+  const rec={n:name,loc:g("pfl").value.trim(),d1:g("pfd1").value||todayKey,d2:g("pfd2").value||"",h:g("pfh").value.trim(),nt:g("pfnt").value.trim()};
+  if(fTripId){const t=trips.find(x=>x.id===fTripId);if(t)Object.assign(t,rec);saveTrips();lsub();back("travel");return}
+  rec.id="r"+Date.now().toString(36)+Math.random().toString(36).slice(2,5);rec.t=Date.now();trips.push(rec);saveTrips();curTrip=rec.id;lsub();goReplace("trip");
+};
+document.getElementById("pfback").onclick=()=>back("travel");
+document.getElementById("trpback").onclick=()=>back("travel");
+document.getElementById("trpedit").onclick=()=>{const t=trips.find(x=>x.id===curTrip);if(t)openTripForm(t)};
+document.getElementById("trpdel").onclick=()=>{
+  const b=document.getElementById("trpdel"),ps=tripPlaces(curTrip);
+  if(!b.dataset.arm){
+    b.dataset.arm="1";b.classList.add("arm");b.replaceChildren(document.createTextNode("Delete?"));
+    toast(ps.length?"This also deletes its "+ps.length+(ps.length===1?" place":" places")+" and photos. Tap again to confirm.":"Tap again to delete this trip.");
+    setTimeout(()=>{if(b.dataset.arm){delete b.dataset.arm;b.classList.remove("arm");b.replaceChildren(msEl("delete"))}},4000);
+    return;
+  }
+  delete b.dataset.arm;b.classList.remove("arm");b.replaceChildren(msEl("delete"));
+  ps.forEach(p=>{(p.ph||[]).forEach(id=>{delPhoto(id).catch(()=>{});delete urlCache[id]})});
+  places=places.filter(p=>p.tr!==curTrip);trips=trips.filter(t=>t.id!==curTrip);
+  savePlaces();saveTrips();lsub();back("travel");
+};
+function tmenuHide(){document.getElementById("tmenu").hidden=true}
+document.getElementById("tplus").onclick=()=>{
+  if(curView==="trip"){openForm(null,curTrip);return}
+  const m=document.getElementById("tmenu");m.hidden=!m.hidden;
+};
+document.getElementById("tmtrip").onclick=()=>{tmenuHide();openTripForm(null)};
+document.getElementById("tmplace").onclick=()=>{tmenuHide();openForm(null,"")};
+document.addEventListener("click",e=>{const m=document.getElementById("tmenu");if(!m.hidden&&!e.target.closest("#tmenu")&&!e.target.closest("#tplus"))m.hidden=true});
 document.getElementById("tdedit").onclick=()=>{const p=places.find(x=>x.id===curPlace);if(p)openForm(p)};
 document.getElementById("tddel").onclick=()=>{
   const b=document.getElementById("tddel");
