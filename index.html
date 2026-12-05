@@ -283,6 +283,7 @@ select{height:38px;border:none;border-radius:8px;background:var(--field);color:v
 .tmenu button+button{border-top:1px solid var(--line)}
 .tmenu button:hover{background:var(--hover)}.tmenu .ms{color:var(--accent);font-size:22px}
 .tmenu small{display:block;font-size:12px;color:var(--mute)}
+#thwrap[hidden]+.xlab{margin-top:0}
 </style>
 
 
@@ -339,9 +340,9 @@ select{height:38px;border:none;border-radius:8px;background:var(--field);color:v
 <div id="trf" hidden>
 <div class="abar"><button class="ib" id="tfback" aria-label="Close"><span class="ms">close</span></button><div class="bt"><div class="bh" id="tftitle">Add place</div></div><button class="btn b-fill sm" id="tfsave">Save</button></div>
 <section class="card">
+<div id="ttripwrap"><div class="xlab" style="margin-top:0">Part of a trip</div><div class="xchips" id="ttrip"></div></div>
 <div class="fld"><span class="ms">place</span><input id="tn" type="text" placeholder="Place name" maxlength="80" autocomplete="off"></div>
 <div class="fld"><span class="ms">map</span><input id="tl" type="text" placeholder="Where is it? (town, state)" maxlength="80" autocomplete="off"></div>
-<div id="ttripwrap"><div class="xlab">Part of a trip</div><div class="xchips" id="ttrip"></div></div>
 <div class="xlab">Kind of place</div>
 <div class="xchips" id="tty"></div>
 <div class="xlab">Date visited</div>
@@ -352,14 +353,12 @@ select{height:38px;border:none;border-radius:8px;background:var(--field);color:v
 <div class="stars" id="tst"></div>
 </section>
 <section class="card">
-<div class="xlab" style="margin-top:0">Where we stayed (nearby hotel)</div>
-<div class="fld"><span class="ms">hotel</span><input id="th" type="text" placeholder="Hotel or homestay" maxlength="80" autocomplete="off"></div>
+<div id="thwrap"><div class="xlab" style="margin-top:0">Where we stayed (nearby hotel)</div>
+<div class="fld"><span class="ms">hotel</span><input id="th" type="text" placeholder="Hotel or homestay" maxlength="80" autocomplete="off"></div></div>
 <div class="xlab">Food we had</div>
 <textarea class="tarea" id="tf" rows="3" maxlength="600" placeholder="Dishes, restaurants, what tasted best"></textarea>
 <div class="xlab">What we liked the most</div>
 <textarea class="tarea" id="tk" rows="3" maxlength="600" placeholder="The best part of this place"></textarea>
-<div class="xlab">Other notes</div>
-<textarea class="tarea" id="tnt" rows="3" maxlength="800" placeholder="Tips, timings, entry fee, things to remember"></textarea>
 </section>
 <section class="card">
 <div class="ch"><span class="ms">photo_camera</span><h2>Photos</h2></div>
@@ -1481,7 +1480,7 @@ function renderDetail(){
   c.appendChild(drow(ty.icon,"Kind of place",ty.name));
   if(we)c.appendChild(drow(we.icon,"Weather",we.name));
   if(p.r)c.appendChild(drow("star","Overall",""+"★".repeat(p.r)+"☆".repeat(5-p.r)));
-  if(p.h)c.appendChild(drow("hotel","Where we stayed",p.h));
+  if(p.h)c.appendChild(drow("hotel","Where we stayed",p.h));else if(tr&&tr.h)c.appendChild(drow("hotel","Where we stayed",tr.h));
   if(p.f)c.appendChild(drow("restaurant","Food we had",p.f));
   if(p.l)c.appendChild(drow("favorite","What we liked the most",p.l));
   if(p.nt)c.appendChild(drow("edit_note","Other notes",p.nt));
@@ -1491,6 +1490,7 @@ function renderDetail(){
 let fId=null,fTrip="",fType="temple",fWeather="",fRating=0,fPhotos=[],fRemoved=[];
 function renderForm(){
   const tw=document.getElementById("ttripwrap");tw.hidden=!trips.length;
+  const _tr=trips.find(t=>t.id===fTrip);document.getElementById("thwrap").hidden=!!(_tr&&_tr.h);
   const tt=document.getElementById("ttrip");tt.innerHTML="";
   if(trips.length){
     const none=mkEl("button","xc"+(!fTrip?" on":""),"None");none.type="button";none.onclick=()=>{fTrip="";renderForm()};tt.appendChild(none);
@@ -1521,7 +1521,7 @@ function openForm(p,tripId){
   fPhotos=(p&&p.ph||[]).map(id=>({id:id,url:urlCache[id]||null,isNew:false}));
   const g=i=>document.getElementById(i);
   g("tn").value=p?p.n:"";g("tl").value=p?(p.loc||""):(tr0?[tr0.n,tr0.loc].filter(Boolean).join(", "):"");g("td").value=(p&&p.d)||(tr0&&tr0.d1)||todayKey;
-  g("th").value=p&&p.h||"";g("tf").value=p&&p.f||"";g("tk").value=p&&p.l||"";g("tnt").value=p&&p.nt||"";
+  g("th").value=p&&p.h||"";g("tf").value=p&&p.f||"";g("tk").value=p&&p.l||"";
   g("tftitle").textContent=p?"Edit place":"Add place";
   renderForm();go("tform");
 }
@@ -1541,7 +1541,7 @@ document.getElementById("tfsave").onclick=async()=>{
     ids.push(p.id);
   }
   for(const id of fRemoved){try{await delPhoto(id)}catch(e){}delete urlCache[id]}
-  const rec={n:name,loc:g("tl").value.trim(),ty:fType,d:g("td").value||todayKey,tr:fTrip,w:fWeather,h:g("th").value.trim(),f:g("tf").value.trim(),l:g("tk").value.trim(),nt:g("tnt").value.trim(),r:fRating,ph:ids};
+  const rec={n:name,loc:g("tl").value.trim(),ty:fType,d:g("td").value||todayKey,tr:fTrip,w:fWeather,h:g("th").value.trim(),f:g("tf").value.trim(),l:g("tk").value.trim(),r:fRating,ph:ids};
   if(fId){const p=places.find(x=>x.id===fId);if(p)Object.assign(p,rec)}
   else{rec.id="t"+Date.now().toString(36)+Math.random().toString(36).slice(2,5);rec.t=Date.now();places.push(rec);curPlace=rec.id}
   savePlaces();lsub();btn.disabled=false;
