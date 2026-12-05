@@ -16,7 +16,7 @@
 <meta name="apple-mobile-web-app-title" content="Sadhana">
 <style>
 :root{--bg:#0b141a;--panel:#111b21;--bar:#202c33;--field:#2a3942;--ink:#e9edef;--mute:#8696a0;--line:#222d34;--accent:#f5902c;--accent-ink:#1a1209;--accent-soft:rgba(245,144,44,.16);--hover:rgba(255,255,255,.06);--track:#2a3942;--red:#f15c6d;--red-soft:rgba(241,92,109,.14);--chip:#182229;--toast:#2a3942;--pri:var(--accent);color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-:root[data-theme="light"]{--bg:#f0f2f5;--panel:#fff;--bar:#fff;--field:#f0f2f5;--ink:#111b21;--mute:#667781;--line:#e9edef;--accent:#d86a00;--accent-ink:#fff;--accent-soft:rgba(216,106,0,.12);--hover:rgba(0,0,0,.05);--track:#e9edef;--red:#d93025;--red-soft:rgba(217,48,37,.1);--chip:#e9edef;--toast:#323232;color-scheme:light}
+:root[data-theme="light"]{--bg:#e8e4dc;--panel:#f2efe8;--bar:#f2efe8;--field:#e3ded4;--ink:#2a2723;--mute:#6f685e;--line:#d8d2c6;--accent:#c96300;--accent-ink:#fff;--accent-soft:rgba(201,99,0,.13);--hover:rgba(60,45,20,.06);--track:#d9d3c7;--red:#c0392b;--red-soft:rgba(192,57,43,.1);--chip:#dcd6ca;--toast:#3a3631;color-scheme:light}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{scroll-padding-top:env(safe-area-inset-top,0px);background:var(--bg)}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-size:16px;line-height:1.45}
@@ -243,6 +243,38 @@ select{height:38px;border:none;border-radius:8px;background:var(--field);color:v
 .nd{width:24px;height:24px;border-radius:50%;background:var(--c);flex:none}
 .nd.on{box-shadow:0 0 0 2px var(--panel),0 0 0 4px var(--c)}
 .compose:not(.open):not(:focus-within) .ndots{display:none}
+.tsearch{display:flex;align-items:center;gap:8px;margin:8px 12px 0;padding:0 14px;height:44px;border-radius:22px;background:var(--field);color:var(--mute)}
+.tsearch input{flex:1;min-width:0;height:100%;background:transparent;border:none;outline:none;color:var(--ink);font:inherit;font-size:16px}
+.tfilters{display:flex;gap:8px;overflow-x:auto;padding:12px;scrollbar-width:none}.tfilters::-webkit-scrollbar{display:none}
+#tlist{padding:0 12px}
+.tcard{display:flex;align-items:center;gap:12px;width:100%;padding:10px;margin-bottom:10px;background:var(--bar);border-radius:12px;text-align:left}
+.tth{width:78px;height:78px;border-radius:10px;background:var(--field);flex:none;overflow:hidden;display:grid;place-items:center;color:var(--mute)}
+.tth .ms{font-size:30px}.tth img{width:100%;height:100%;object-fit:cover;display:block}
+.tinfo{flex:1;min-width:0;display:block}
+.tinfo b{display:block;font-size:16px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tinfo .tl{display:block;font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tmeta{display:flex;align-items:center;gap:8px;margin-top:6px;font-size:12px;color:var(--mute);flex-wrap:wrap}
+.tpill{display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 8px;border-radius:11px;background:var(--accent-soft);color:var(--accent);font-size:12px}
+.tpill .ms{font-size:14px}
+.stars{display:flex;gap:2px}.stars button{width:40px;height:40px;display:grid;place-items:center;border-radius:50%}
+.stars button .ms{font-size:30px;color:var(--mute)}.stars button.on .ms{color:var(--accent)}
+.tarea{display:block;width:100%;min-height:76px;padding:12px 14px;background:var(--field);color:var(--ink);border:none;border-bottom:2px solid transparent;border-radius:10px;font:inherit;font-size:16px;line-height:1.45;resize:vertical}
+.tarea:focus{outline:none;border-bottom-color:var(--accent)}
+.tph{display:flex;gap:10px;flex-wrap:wrap}
+.tslot{position:relative;width:120px;height:120px;border-radius:12px;background:var(--field);overflow:hidden;display:grid;place-items:center}
+.tslot img{width:100%;height:100%;object-fit:cover;display:block}
+.tslot.add{border:1.5px dashed var(--mute);color:var(--mute);display:flex;flex-direction:column;gap:6px;align-items:center;justify-content:center;font-size:12px}
+.tslot.add .ms{font-size:28px}
+.tslot .rmv{position:absolute;top:6px;right:6px;width:28px;height:28px;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;display:grid;place-items:center}
+.tslot .rmv .ms{font-size:18px}
+.dph{display:grid;gap:8px;padding:12px 12px 4px}
+.dph img{width:100%;max-height:70vh;object-fit:cover;border-radius:12px;display:block;background:var(--field);min-height:120px}
+.drow{display:flex;gap:16px;padding:12px 0;border-bottom:1px solid var(--line)}
+.drow:last-child{border-bottom:none}
+.drow>.ms{color:var(--mute);margin-top:2px}
+.dtx{flex:1;min-width:0}.dtx small{display:block;color:var(--mute);font-size:12px}
+.dtx div{white-space:pre-wrap;overflow-wrap:anywhere;font-size:16px}
+.ocard.ofull{grid-column:1/-1}
 </style>
 
 
@@ -252,13 +284,90 @@ select{height:38px;border:none;border-radius:8px;background:var(--field);color:v
 <div class="wrap">
 
 <div id="launch">
-<div class="abar home"><div class="bt"><div class="bh hello" id="hello">नमस्ते</div><div class="bs" id="ldate"></div></div></div>
+<div class="abar home"><div class="bt"><div class="bh hello" id="hello">नमस्ते</div><div class="bs" id="ldate"></div></div><button class="ib" id="lgear" aria-label="Settings"><span class="ms">settings</span></button></div>
 <div id="dueb2"></div>
 <div class="ocards">
 <button class="ocard" id="t1"><div class="oh"><span class="av"><span class="ms fill">self_improvement</span></span><b>Sadhana</b><span class="ms chev">chevron_right</span></div><div class="om" id="t1m">–</div><div class="oc" id="t1s"></div><div class="obar"><div id="t1b"></div></div></button>
 <button class="ocard" id="t2"><div class="oh"><span class="av"><span class="ms fill">sticky_note_2</span></span><b>Notes</b></div><div class="om" id="t2m">0</div><div class="oc" id="t2s"></div><div class="op" id="t2p"></div></button>
 <button class="ocard" id="t3"><div class="oh"><span class="av"><span class="ms fill">account_balance_wallet</span></span><b>Expenses</b></div><div class="om" id="t3m">₹0</div><div class="oc" id="t3s"></div><div class="op" id="t3p"></div></button>
+<button class="ocard ofull" id="t4"><div class="oh"><span class="av"><span class="ms fill">explore</span></span><b>Travel</b><span class="ms chev">chevron_right</span></div><div class="om" id="t4m">0</div><div class="oc" id="t4s"></div><div class="op" id="t4p"></div></button>
 </div>
+</div>
+
+<div id="trv" hidden>
+<div class="abar"><button class="ib" id="trback" aria-label="Back"><span class="ms">arrow_back</span></button><div class="bt"><div class="bh">Travel</div><div class="bs" id="trsub"></div></div><button class="ib" id="trsearch" aria-label="Search"><span class="ms">search</span></button></div>
+<div class="tsearch" id="tsbox" hidden><span class="ms">search</span><input id="tq" type="text" placeholder="Search places, food, stay, notes…" autocomplete="off"></div>
+<div class="tfilters" id="tfil"></div>
+<div id="tlist"></div>
+</div>
+
+<div id="trd" hidden>
+<div class="abar"><button class="ib" id="tdback" aria-label="Back"><span class="ms">arrow_back</span></button><div class="bt"><div class="bh" id="tdtitle">Place</div></div><button class="ib" id="tdedit" aria-label="Edit"><span class="ms">edit</span></button><button class="ib del" id="tddel" aria-label="Delete"><span class="ms">delete</span></button></div>
+<div id="tdbody"></div>
+</div>
+
+<div id="trf" hidden>
+<div class="abar"><button class="ib" id="tfback" aria-label="Close"><span class="ms">close</span></button><div class="bt"><div class="bh" id="tftitle">Add place</div></div><button class="btn b-fill sm" id="tfsave">Save</button></div>
+<section class="card">
+<div class="fld"><span class="ms">place</span><input id="tn" type="text" placeholder="Place name" maxlength="80" autocomplete="off"></div>
+<div class="fld"><span class="ms">map</span><input id="tl" type="text" placeholder="Where is it? (town, state)" maxlength="80" autocomplete="off"></div>
+<div class="xlab">Kind of place</div>
+<div class="xchips" id="tty"></div>
+<div class="xlab">Date visited</div>
+<input id="td" type="date">
+<div class="xlab">Weather that day</div>
+<div class="xchips" id="twe"></div>
+<div class="xlab">How was it overall?</div>
+<div class="stars" id="tst"></div>
+</section>
+<section class="card">
+<div class="xlab" style="margin-top:0">Where we stayed (nearby hotel)</div>
+<div class="fld"><span class="ms">hotel</span><input id="th" type="text" placeholder="Hotel or homestay" maxlength="80" autocomplete="off"></div>
+<div class="xlab">Food we had</div>
+<textarea class="tarea" id="tf" rows="3" maxlength="600" placeholder="Dishes, restaurants, what tasted best"></textarea>
+<div class="xlab">What we liked the most</div>
+<textarea class="tarea" id="tk" rows="3" maxlength="600" placeholder="The best part of this place"></textarea>
+<div class="xlab">Other notes</div>
+<textarea class="tarea" id="tnt" rows="3" maxlength="800" placeholder="Tips, timings, entry fee, things to remember"></textarea>
+</section>
+<section class="card">
+<div class="ch"><span class="ms">photo_camera</span><h2>Photos</h2></div>
+<div class="sub">Add up to 2 photos so you remember this place.</div>
+<div class="tph" id="tph"></div>
+<input id="tfile" type="file" accept="image/*" hidden>
+</section>
+</div>
+
+<div id="aset" hidden>
+<div class="abar"><button class="ib" id="asback" aria-label="Back"><span class="ms">arrow_back</span></button><div class="bt"><div class="bh">Settings</div></div></div>
+
+<section class="card">
+<div class="ch"><span class="ms">contrast</span><h2>Appearance</h2></div>
+<div class="seg" id="themeseg"><button type="button" data-t="dark">Dark</button><button type="button" data-t="light">Light</button></div>
+</section>
+
+<section class="card">
+<div class="ch"><span class="ms">share</span><h2>Share</h2></div>
+<div class="sub">Send this app to friends and family. Each person keeps their own records.</div>
+<button class="btn b-tonal" id="sh"><span class="ms">share</span>Share this app</button>
+<div class="msg" id="shm"></div>
+</section>
+
+<section class="card">
+<div class="ch"><span class="ms">backup</span><h2>Backup</h2></div>
+<div class="sub">Keep a copy of everything (sadhana, notes, expenses and travel places) so you never lose your history. Photos stay on this phone and are not part of the backup text. Copy it, save it in Notes or WhatsApp, and paste it back here to restore.</div>
+<div class="btns"><button class="btn b-tonal" id="bk"><span class="ms">content_copy</span>Show my backup</button><button class="btn b-out" id="rs"><span class="ms">restore</span>Restore from text</button></div>
+<textarea id="bt" rows="4" hidden spellcheck="false"></textarea>
+<div class="msg" id="bm"></div>
+</section>
+
+<section class="card">
+<div class="ch red"><span class="ms">delete_forever</span><h2>Clear all data</h2></div>
+<div class="sub">Erases your sadhana records on this phone. Your notes, expenses and practices are kept. Make a backup first.</div>
+<button class="btn b-red" id="reset"><span class="ms">delete_forever</span>Clear all data</button>
+<input id="cdi" type="text" placeholder="Type DELETE to confirm" hidden autocomplete="off" style="margin-top:10px">
+<div class="msg" id="cdm"></div>
+</section>
 </div>
 
 <div id="notesv" hidden>
@@ -392,7 +501,7 @@ select{height:38px;border:none;border-radius:8px;background:var(--field);color:v
 </div>
 
 <div id="settings" hidden>
-<div class="abar"><button class="ib" id="back" aria-label="Back"><span class="ms">arrow_back</span></button><div class="bt"><div class="bh">Settings</div></div></div>
+<div class="abar"><button class="ib" id="back" aria-label="Back"><span class="ms">arrow_back</span></button><div class="bt"><div class="bh">Sadhana settings</div></div></div>
 
 <section class="card">
 <div class="ch"><span class="ms">calendar_month</span><h2>Calendar</h2></div>
@@ -400,11 +509,6 @@ select{height:38px;border:none;border-radius:8px;background:var(--field);color:v
 <div class="mhead"><b id="monTitle"></b><span><button class="ib sm" id="pv" aria-label="Previous month"><span class="ms">chevron_left</span></button><button class="ib sm" id="nx" aria-label="Next month"><span class="ms">chevron_right</span></button></span></div>
 <div class="cal" id="cal"></div>
 <div class="msum" id="msum"></div>
-</section>
-
-<section class="card">
-<div class="ch"><span class="ms">contrast</span><h2>Appearance</h2></div>
-<div class="seg" id="themeseg"><button type="button" data-t="dark">Dark</button><button type="button" data-t="light">Light</button></div>
 </section>
 
 <section class="card" id="mypr">
@@ -425,31 +529,10 @@ select{height:38px;border:none;border-radius:8px;background:var(--field);color:v
 <div class="msg" id="pm"></div>
 </section>
 
-<section class="card">
-<div class="ch"><span class="ms">share</span><h2>Share</h2></div>
-<div class="sub">Send this app to friends and family. Each person keeps their own records.</div>
-<button class="btn b-tonal" id="sh"><span class="ms">share</span>Share this app</button>
-<div class="msg" id="shm"></div>
-</section>
-
-<section class="card">
-<div class="ch"><span class="ms">backup</span><h2>Backup</h2></div>
-<div class="sub">Keep a copy so you never lose your history. Copy it, save it in Notes or WhatsApp, and paste it back here to restore.</div>
-<div class="btns"><button class="btn b-tonal" id="bk"><span class="ms">content_copy</span>Show my backup</button><button class="btn b-out" id="rs"><span class="ms">restore</span>Restore from text</button></div>
-<textarea id="bt" rows="4" hidden spellcheck="false"></textarea>
-<div class="msg" id="bm"></div>
-</section>
-
-<section class="card">
-<div class="ch red"><span class="ms">delete_forever</span><h2>Clear all data</h2></div>
-<div class="sub">Erases your sadhana records on this phone. Your notes and practices are kept. Make a backup first.</div>
-<button class="btn b-red" id="reset"><span class="ms">delete_forever</span>Clear all data</button>
-<input id="cdi" type="text" placeholder="Type DELETE to confirm" hidden autocomplete="off" style="margin-top:10px">
-<div class="msg" id="cdm"></div>
-</section>
 </div>
 </div>
 
+<button class="fab" id="tplus" aria-label="Add a place" title="Add a place" hidden><span class="ms">add</span></button>
 <button class="fab" id="plus" aria-label="Add or remove practices" title="Add or remove practices" hidden><span class="ms">add</span></button>
 <div id="toast" class="toast" hidden></div>
 
@@ -805,12 +888,21 @@ function lsub(){
   const _nw=new Date(),_ml=xmonthExp(mkey(_nw.getFullYear(),_nw.getMonth())),_mt=sumA(_ml);
   document.getElementById("t3m").textContent=inr(_mt);
   document.getElementById("t3s").textContent=expenses.length?"spent this month":"Track what you spend";
+  document.getElementById("t4m").textContent=String(places.length);
+  document.getElementById("t4s").textContent=places.length===1?"place remembered":"places remembered";
+  const _lp=places.slice().sort((a,b)=>(b.t||0)-(a.t||0))[0];
+  document.getElementById("t4p").textContent=_lp?"Latest: "+_lp.n+(_lp.loc?", "+_lp.loc:""):"Save the places you visit, with photos, food and stay";
   document.getElementById("t3p").textContent=_ml.length?"Paid by "+pname(0)+" "+inr(sumShare(_ml,0))+", "+pname(1)+" "+inr(sumShare(_ml,1)):"Add your first expense";
 }
 function showView(v,dir){
   document.getElementById("launch").hidden=v!=="launch";
   document.getElementById("home").hidden=v!=="tracker";
   document.getElementById("settings").hidden=v!=="settings";
+  document.getElementById("aset").hidden=v!=="appset";
+  document.getElementById("trv").hidden=v!=="travel";
+  document.getElementById("trd").hidden=v!=="tdetail";
+  document.getElementById("trf").hidden=v!=="tform";
+  document.getElementById("tplus").hidden=v!=="travel";
   document.getElementById("expv").hidden=v!=="expenses";
   document.getElementById("xsv").hidden=v!=="xsummary";
   document.getElementById("xset").hidden=v!=="xsettings";
@@ -819,11 +911,13 @@ function showView(v,dir){
   if(v==="notes")renderNotes();
   if(v==="expenses")renderExp();
   if(v==="xsummary")renderXSum();
+  if(v==="travel")renderTravel();
+  if(v==="tdetail")renderDetail();
   if(v==="xsettings")document.getElementById("xsetmon").textContent="Month: "+monthLabel();
   if(v==="settings"){cal();renderPrac()}
   document.getElementById("plus").hidden=v!=="tracker";
   if(dir!=="none"){
-    const el=document.getElementById({launch:"launch",tracker:"home",settings:"settings",notes:"notesv",expenses:"expv",xsummary:"xsv",xsettings:"xset"}[v]);
+    const el=document.getElementById({launch:"launch",tracker:"home",settings:"settings",notes:"notesv",expenses:"expv",xsummary:"xsv",xsettings:"xset",appset:"aset",travel:"trv",tdetail:"trd",tform:"trf"}[v]);
     el.classList.remove("v-fwd","v-back");void el.offsetWidth;el.classList.add(dir==="back"?"v-back":"v-fwd");
   }
   window.scrollTo(0,0);
@@ -852,7 +946,7 @@ document.getElementById("menu").onclick=()=>back("launch");
 document.getElementById("nback").onclick=()=>back("launch");
 const bt=document.getElementById("bt"),bm=document.getElementById("bm");
 document.getElementById("bk").onclick=()=>{
-  bt.value=JSON.stringify({v:2,log:log,practices:prac,notes:notes,expenses:expenses,xn:xn,name:myName});bt.hidden=false;bt.select();
+  bt.value=JSON.stringify({v:2,log:log,practices:prac,notes:notes,expenses:expenses,xn:xn,name:myName,places:places});bt.hidden=false;bt.select();
   bm.textContent="Copy this text and keep it safe in Notes or WhatsApp.";
   try{navigator.clipboard.writeText(bt.value).then(()=>{bm.textContent="Backup copied. Paste it into Notes or WhatsApp to keep it safe."},()=>{})}catch(e){}
 };
@@ -867,6 +961,7 @@ document.getElementById("rs").onclick=()=>{
       if(Array.isArray(d.expenses)){expenses=d.expenses.filter(x=>x&&x.id&&typeof x.a==="number"&&typeof x.d==="string").map(x=>({id:String(x.id),d:String(x.d).slice(0,10),a:x.a,n:String(x.n||"").slice(0,60),c:String(x.c||"other"),p:x.p===2?2:(x.p===1?1:0),...(x.p===2&&typeof x.s==="number"?{s:Math.min(99,Math.max(1,Math.round(x.s)))}:{}),t:typeof x.t==="number"?x.t:Date.now()}));saveExp()}
       if(d.xn&&typeof d.xn==="object"&&!Array.isArray(d.xn)){xn={b:String(d.xn.b||"").slice(0,24)};try{localStorage.setItem(XNKEY,JSON.stringify(xn))}catch(x){}document.getElementById("pname2").value=xn.b}
       if(typeof d.name==="string"){myName=d.name.slice(0,24);try{localStorage.setItem(NMKEY,myName)}catch(x){}document.getElementById("myname").value=myName}
+      if(Array.isArray(d.places)){places=d.places.filter(x=>x&&x.id&&typeof x.n==="string").map(x=>({id:String(x.id),n:String(x.n).slice(0,80),loc:String(x.loc||"").slice(0,80),ty:String(x.ty||"other"),d:String(x.d||"").slice(0,10),w:String(x.w||""),h:String(x.h||"").slice(0,80),f:String(x.f||"").slice(0,600),l:String(x.l||"").slice(0,600),nt:String(x.nt||"").slice(0,800),r:Math.min(5,Math.max(0,Math.round(+x.r||0))),ph:Array.isArray(x.ph)?x.ph.map(String).slice(0,2):[],t:typeof x.t==="number"?x.t:Date.now()}));savePlaces()}
       if(Array.isArray(d.practices)){prac=d.practices.filter(x=>x&&x.id&&x.name).map(x=>({id:String(x.id),name:String(x.name),icon:String(x.icon||"self_improvement"),...(x.group?{group:String(x.group)}:{}),...(x.gicon?{gicon:String(x.gicon)}:{})}));savePrac();buildP()}
     }else log=d;
     save();render();bt.hidden=true;bt.value="";bm.textContent="Backup restored.";
@@ -979,7 +1074,7 @@ function pname(i){return i===0?(myName||"Me"):((xn.b&&String(xn.b).trim())||"Spo
 const CATS=[{id:"groc",name:"Groceries",icon:"shopping_basket"},{id:"bills",name:"Bills & Rent",icon:"receipt_long"},{id:"food",name:"Food & Dining",icon:"restaurant"},{id:"travel",name:"Travel",icon:"directions_car"},{id:"shop",name:"Shopping",icon:"shopping_bag"},{id:"health",name:"Health",icon:"medical_services"},{id:"pooja",name:"Pooja & Temple",icon:"temple_hindu"},{id:"fun",name:"Fun & Outings",icon:"celebration"},{id:"other",name:"Other",icon:"sell"}];
 function cat(id){return CATS.find(c=>c.id===id)||CATS[CATS.length-1]}
 function kc(c){return "ic k"+(CATS.indexOf(c)%4)}
-const inr=n=>"₹"+Number(n).toLocaleString("en-IN",{maximumFractionDigits:2});
+const inr=n=>{const v=Math.round(Number(n)*100)/100;return "₹"+v.toLocaleString("en-IN",Number.isInteger(v)?{maximumFractionDigits:0}:{minimumFractionDigits:2,maximumFractionDigits:2})};
 function mkey(y,m){return y+"-"+pad(m+1)}
 function xmonthExp(key){return expenses.filter(e=>e.d.slice(0,7)===key)}
 function sumA(list){return list.reduce((s,e)=>s+e.a,0)}
@@ -1199,7 +1294,184 @@ document.getElementById("xshare2").onclick=()=>shareMonth(true);
 document.getElementById("xsshare").onclick=()=>shareMonth(true);
 document.getElementById("xspv").onclick=()=>{xm=xm.m===0?{y:xm.y-1,m:11}:{y:xm.y,m:xm.m-1};renderXSum()};
 document.getElementById("xsnx").onclick=()=>{xm=xm.m===11?{y:xm.y+1,m:0}:{y:xm.y,m:xm.m+1};renderXSum()};
+const TKEY="sadhana-places-v1";
+let places=[];try{places=JSON.parse(localStorage.getItem(TKEY))}catch(e){}
+if(!Array.isArray(places))places=[];
+places=places.filter(x=>x&&x.id&&typeof x.n==="string");
+function savePlaces(){try{localStorage.setItem(TKEY,JSON.stringify(places))}catch(e){toast("Couldn’t save. Phone storage may be full.")}}
+const TYPES=[{id:"temple",name:"Temple",icon:"temple_hindu"},{id:"trek",name:"Trek",icon:"hiking"},{id:"land",name:"Landscape",icon:"landscape"},{id:"beach",name:"Beach",icon:"beach_access"},{id:"heritage",name:"Heritage",icon:"castle"},{id:"city",name:"City",icon:"location_city"},{id:"wild",name:"Wildlife",icon:"pets"},{id:"other",name:"Other",icon:"explore"}];
+const WEATHER=[{id:"sun",name:"Sunny",icon:"sunny"},{id:"cloud",name:"Cloudy",icon:"cloud"},{id:"rain",name:"Rainy",icon:"rainy"},{id:"cold",name:"Cold",icon:"ac_unit"},{id:"hot",name:"Hot",icon:"thermostat"},{id:"mist",name:"Misty",icon:"foggy"},{id:"wind",name:"Windy",icon:"air"}];
+function tyOf(id){return TYPES.find(t=>t.id===id)||TYPES[TYPES.length-1]}
+function weOf(id){return WEATHER.find(w=>w.id===id)||null}
+function fmtDate(d){const x=new Date(d+"T00:00");return isNaN(x)?"":x.toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"})}
+/* photos live in IndexedDB (much roomier than localStorage) */
+let _dbp=null;
+function pdb(){
+  if(_dbp)return _dbp;
+  _dbp=new Promise((res,rej)=>{try{const r=indexedDB.open("sadhana-photos",1);r.onupgradeneeded=()=>{r.result.createObjectStore("p",{keyPath:"id"})};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}});
+  return _dbp;
+}
+function putPhoto(id,blob){return pdb().then(d=>new Promise((res,rej)=>{const t=d.transaction("p","readwrite");t.objectStore("p").put({id:id,blob:blob});t.oncomplete=()=>res();t.onerror=()=>rej(t.error)}))}
+function getPhoto(id){return pdb().then(d=>new Promise((res,rej)=>{const q=d.transaction("p").objectStore("p").get(id);q.onsuccess=()=>res(q.result?q.result.blob:null);q.onerror=()=>rej(q.error)}))}
+function delPhoto(id){return pdb().then(d=>new Promise((res,rej)=>{const t=d.transaction("p","readwrite");t.objectStore("p").delete(id);t.oncomplete=()=>res();t.onerror=()=>rej(t.error)}))}
+const urlCache={};
+function photoURL(id){
+  if(urlCache[id])return Promise.resolve(urlCache[id]);
+  return getPhoto(id).then(b=>b?(urlCache[id]=URL.createObjectURL(b)):null).catch(()=>null);
+}
+function compress(file){
+  return new Promise((res,rej)=>{
+    const img=new Image(),url=URL.createObjectURL(file);
+    img.onload=()=>{
+      const sc=Math.min(1,1200/Math.max(img.width,img.height)),c=document.createElement("canvas");
+      c.width=Math.max(1,Math.round(img.width*sc));c.height=Math.max(1,Math.round(img.height*sc));
+      c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+      c.toBlob(b=>{URL.revokeObjectURL(url);b?res(b):rej(new Error("blob"))},"image/jpeg",0.75);
+    };
+    img.onerror=()=>{URL.revokeObjectURL(url);rej(new Error("img"))};
+    img.src=url;
+  });
+}
+/* list */
+let tfilter="all",tquery="",curPlace=null;
+function matchQ(p,q){return [p.n,p.loc,p.h,p.f,p.l,p.nt].some(v=>v&&String(v).toLowerCase().includes(q))}
+function renderTravel(){
+  document.getElementById("trsub").textContent=places.length?places.length+(places.length===1?" place":" places"):"Nothing saved yet";
+  const fil=document.getElementById("tfil");fil.innerHTML="";
+  const chip=(id,label,icon)=>{const b=mkEl("button","xc"+(tfilter===id?" on":""));b.type="button";if(icon)b.appendChild(msEl(icon));b.appendChild(document.createTextNode(label));b.onclick=()=>{tfilter=id;renderTravel()};fil.appendChild(b)};
+  if(places.length){chip("all","All");TYPES.forEach(t=>{const n=places.filter(p=>p.ty===t.id).length;if(n)chip(t.id,t.name+" "+n,t.icon)})}
+  const q=tquery.trim().toLowerCase();
+  const list=places.filter(p=>(tfilter==="all"||p.ty===tfilter)&&(!q||matchQ(p,q))).sort((a,b)=>(b.d||"")<(a.d||"")?-1:(b.d||"")>(a.d||"")?1:b.t-a.t);
+  const tl=document.getElementById("tlist");tl.innerHTML="";
+  if(!list.length){
+    const e=mkEl("div","empty");e.appendChild(msEl("explore"));
+    e.appendChild(mkEl("div","",places.length?"No places match":"Save the places you visit"));
+    if(!places.length)e.appendChild(mkEl("div","sub","Tap + to add your first place, with photos, food, stay and what you liked."));
+    tl.appendChild(e);return;
+  }
+  list.forEach(p=>{
+    const ty=tyOf(p.ty),b=mkEl("button","tcard");b.type="button";
+    const th=mkEl("span","tth");
+    if(p.ph&&p.ph[0]){const im=document.createElement("img");im.alt="";th.appendChild(im);photoURL(p.ph[0]).then(u=>{if(u)im.src=u;else{im.remove();th.appendChild(msEl(ty.icon))}})}
+    else th.appendChild(msEl(ty.icon));
+    const inf=mkEl("span","tinfo");inf.appendChild(mkEl("b","",p.n));
+    if(p.loc)inf.appendChild(mkEl("span","tl",p.loc));
+    const mt=mkEl("span","tmeta"),pill=mkEl("span","tpill");pill.appendChild(msEl(ty.icon));pill.appendChild(document.createTextNode(ty.name));mt.appendChild(pill);
+    if(p.d)mt.appendChild(mkEl("span","",fmtDate(p.d)));
+    if(p.r)mt.appendChild(mkEl("span","",""+"★".repeat(p.r)));
+    inf.appendChild(mt);
+    b.appendChild(th);b.appendChild(inf);
+    b.onclick=()=>{curPlace=p.id;go("tdetail")};
+    tl.appendChild(b);
+  });
+}
+/* detail */
+function drow(icon,label,text){
+  const r=mkEl("div","drow");r.appendChild(msEl(icon));
+  const d=mkEl("div","dtx");d.appendChild(mkEl("small","",label));d.appendChild(mkEl("div","",text));r.appendChild(d);return r;
+}
+function renderDetail(){
+  const p=places.find(x=>x.id===curPlace),body=document.getElementById("tdbody");body.innerHTML="";
+  if(!p){document.getElementById("tdtitle").textContent="Place";body.appendChild(mkEl("div","sub","This place was removed."));return}
+  document.getElementById("tdtitle").textContent=p.n;
+  if(p.ph&&p.ph.length){
+    const w=mkEl("div","dph");
+    p.ph.forEach(id=>{const im=document.createElement("img");im.alt=p.n;w.appendChild(im);photoURL(id).then(u=>{if(u)im.src=u;else im.remove()})});
+    body.appendChild(w);
+  }
+  const c=mkEl("section","card"),ty=tyOf(p.ty),we=weOf(p.w);
+  if(p.loc)c.appendChild(drow("map","Where",p.loc));
+  if(p.d)c.appendChild(drow("event","Visited",fmtDate(p.d)));
+  c.appendChild(drow(ty.icon,"Kind of place",ty.name));
+  if(we)c.appendChild(drow(we.icon,"Weather",we.name));
+  if(p.r)c.appendChild(drow("star","Overall",""+"★".repeat(p.r)+"☆".repeat(5-p.r)));
+  if(p.h)c.appendChild(drow("hotel","Where we stayed",p.h));
+  if(p.f)c.appendChild(drow("restaurant","Food we had",p.f));
+  if(p.l)c.appendChild(drow("favorite","What we liked the most",p.l));
+  if(p.nt)c.appendChild(drow("edit_note","Other notes",p.nt));
+  body.appendChild(c);
+}
+/* form */
+let fId=null,fType="temple",fWeather="",fRating=0,fPhotos=[],fRemoved=[];
+function renderForm(){
+  const ty=document.getElementById("tty");ty.innerHTML="";
+  TYPES.forEach(t=>{const b=mkEl("button","xc"+(fType===t.id?" on":""));b.type="button";b.appendChild(msEl(t.icon));b.appendChild(document.createTextNode(t.name));b.onclick=()=>{fType=t.id;renderForm()};ty.appendChild(b)});
+  const we=document.getElementById("twe");we.innerHTML="";
+  WEATHER.forEach(w=>{const b=mkEl("button","xc"+(fWeather===w.id?" on":""));b.type="button";b.appendChild(msEl(w.icon));b.appendChild(document.createTextNode(w.name));b.onclick=()=>{fWeather=fWeather===w.id?"":w.id;renderForm()};we.appendChild(b)});
+  const st=document.getElementById("tst");st.innerHTML="";
+  for(let i=1;i<=5;i++){const b=mkEl("button",fRating>=i?"on":"");b.type="button";b.setAttribute("aria-label",i+" star");b.appendChild(msEl("star",fRating>=i?"fill":""));b.onclick=()=>{fRating=fRating===i?0:i;renderForm()};st.appendChild(b)}
+  const ph=document.getElementById("tph");ph.innerHTML="";
+  fPhotos.forEach((p,i)=>{
+    const s=mkEl("div","tslot"),im=document.createElement("img");im.alt="Photo "+(i+1);
+    if(p.url)im.src=p.url;else if(!p.loading){p.loading=true;photoURL(p.id).then(u=>{p.url=u;p.loading=false;if(u)renderForm()})}
+    s.appendChild(im);
+    const rm=mkEl("button","rmv");rm.type="button";rm.setAttribute("aria-label","Remove photo");rm.appendChild(msEl("close"));
+    rm.onclick=()=>{fPhotos.splice(i,1);if(!p.isNew)fRemoved.push(p.id);renderForm()};
+    s.appendChild(rm);ph.appendChild(s);
+  });
+  if(fPhotos.length<2){
+    const a=mkEl("button","tslot add");a.type="button";a.appendChild(msEl("add_a_photo"));a.appendChild(mkEl("span","","Add photo"));
+    a.onclick=()=>document.getElementById("tfile").click();ph.appendChild(a);
+  }
+}
+function openForm(p){
+  fId=p?p.id:null;fType=p?p.ty||"other":"temple";fWeather=p&&p.w?p.w:"";fRating=p&&p.r?p.r:0;fRemoved=[];
+  fPhotos=(p&&p.ph||[]).map(id=>({id:id,url:urlCache[id]||null,isNew:false}));
+  const g=i=>document.getElementById(i);
+  g("tn").value=p?p.n:"";g("tl").value=p&&p.loc||"";g("td").value=p&&p.d||todayKey;
+  g("th").value=p&&p.h||"";g("tf").value=p&&p.f||"";g("tk").value=p&&p.l||"";g("tnt").value=p&&p.nt||"";
+  g("tftitle").textContent=p?"Edit place":"Add place";
+  renderForm();go("tform");
+}
+document.getElementById("tfile").addEventListener("change",async e=>{
+  const f=e.target.files[0];e.target.value="";
+  if(!f||fPhotos.length>=2)return;
+  try{const b=await compress(f);fPhotos.push({id:"ph"+Date.now().toString(36)+Math.random().toString(36).slice(2,5),blob:b,url:URL.createObjectURL(b),isNew:true});renderForm()}
+  catch(x){toast("Couldn’t read that photo. Try another one.")}
+});
+document.getElementById("tfsave").onclick=async()=>{
+  const g=i=>document.getElementById(i),name=g("tn").value.trim();
+  if(!name){toast("Add the place name first.");g("tn").focus();return}
+  const btn=g("tfsave");btn.disabled=true;
+  const ids=[];let failed=false;
+  for(const p of fPhotos){
+    if(p.isNew){try{await putPhoto(p.id,p.blob);urlCache[p.id]=p.url}catch(e){failed=true;continue}}
+    ids.push(p.id);
+  }
+  for(const id of fRemoved){try{await delPhoto(id)}catch(e){}delete urlCache[id]}
+  const rec={n:name,loc:g("tl").value.trim(),ty:fType,d:g("td").value||todayKey,w:fWeather,h:g("th").value.trim(),f:g("tf").value.trim(),l:g("tk").value.trim(),nt:g("tnt").value.trim(),r:fRating,ph:ids};
+  if(fId){const p=places.find(x=>x.id===fId);if(p)Object.assign(p,rec)}
+  else{rec.id="t"+Date.now().toString(36)+Math.random().toString(36).slice(2,5);rec.t=Date.now();places.push(rec);curPlace=rec.id}
+  savePlaces();lsub();btn.disabled=false;
+  if(failed)toast("Saved, but a photo couldn’t be stored on this phone.");
+  back("travel");
+};
+document.getElementById("tfback").onclick=()=>back("travel");
+document.getElementById("tdback").onclick=()=>back("travel");
+document.getElementById("trback").onclick=()=>back("launch");
+document.getElementById("tplus").onclick=()=>openForm(null);
+document.getElementById("tdedit").onclick=()=>{const p=places.find(x=>x.id===curPlace);if(p)openForm(p)};
+document.getElementById("tddel").onclick=()=>{
+  const b=document.getElementById("tddel");
+  if(!b.dataset.arm){
+    b.dataset.arm="1";b.classList.add("arm");b.replaceChildren(document.createTextNode("Delete?"));
+    setTimeout(()=>{if(b.dataset.arm){delete b.dataset.arm;b.classList.remove("arm");b.replaceChildren(msEl("delete"))}},4000);
+    return;
+  }
+  delete b.dataset.arm;b.classList.remove("arm");b.replaceChildren(msEl("delete"));
+  const p=places.find(x=>x.id===curPlace);
+  if(p){(p.ph||[]).forEach(id=>{delPhoto(id).catch(()=>{});delete urlCache[id]});places=places.filter(x=>x.id!==curPlace);savePlaces();lsub()}
+  back("travel");
+};
+document.getElementById("trsearch").onclick=()=>{
+  const b=document.getElementById("tsbox");b.hidden=!b.hidden;
+  if(!b.hidden)document.getElementById("tq").focus();else{tquery="";document.getElementById("tq").value="";renderTravel()}
+};
+document.getElementById("tq").addEventListener("input",e=>{tquery=e.target.value;renderTravel()});
+document.getElementById("t4").onclick=()=>go("travel");
 document.getElementById("t3").onclick=()=>go("expenses");
+document.getElementById("lgear").onclick=()=>go("appset");
+document.getElementById("asback").onclick=()=>back("launch");
 document.getElementById("xback").onclick=()=>back("launch");
 document.getElementById("xd").value=todayKey;
 document.getElementById("pname2").value=xn.b||"";
@@ -1209,7 +1481,7 @@ function applyTheme(t){
   try{localStorage.setItem("sadhana-theme",t)}catch(e){}
   document.querySelectorAll("#themeseg button").forEach(b=>b.classList.toggle("on",b.dataset.t===t));
   const m=document.querySelector&&document.querySelector('meta[name="theme-color"]');
-  if(m)m.setAttribute("content",t==="light"?"#ffffff":"#202c33");
+  if(m)m.setAttribute("content",t==="light"?"#f2efe8":"#202c33");
 }
 document.querySelectorAll("#themeseg button").forEach(b=>b.onclick=()=>applyTheme(b.dataset.t));
 applyTheme(document.documentElement.dataset.theme==="light"?"light":"dark");
