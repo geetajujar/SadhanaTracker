@@ -284,6 +284,22 @@ select{height:38px;border:none;border-radius:8px;background:var(--field);color:v
 .tmenu button:hover{background:var(--hover)}.tmenu .ms{color:var(--accent);font-size:22px}
 .tmenu small{display:block;font-size:12px;color:var(--mute)}
 #thwrap[hidden]+.xlab{margin-top:0}
+.nopt{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.nrow{gap:8px;flex-wrap:wrap}
+.ntop{display:flex;align-items:flex-start;gap:12px}
+.ntop .ntxt{flex:1;min-width:0}
+.ntick{flex:none;width:28px;height:28px;margin-top:-1px;border-radius:50%}
+.ntick .box{width:26px;height:26px;display:block;overflow:visible;margin:1px}
+.ntick .ring{fill:transparent;stroke:var(--mute);stroke-width:2;transition:fill .3s,stroke .3s}
+.ntick .tk{fill:none;stroke:var(--accent-ink);stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:30;stroke-dashoffset:30}
+.ntick.on .ring{fill:var(--accent);stroke:var(--accent)}.ntick.on .tk{stroke-dashoffset:0}
+.ntick.pop .box{animation:pop .4s cubic-bezier(.2,.8,.2,1)}
+.ntick.pop .tk{animation:draw .35s ease .05s both}
+.ntick.pop .ring{animation:fillin .3s ease both}
+.note.tdone .ntxt{text-decoration:line-through;opacity:.55}
+.ib.pinon{color:var(--accent)}.ib.pinon .ms{font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 24}
+.ngrp .ms{font-size:14px;vertical-align:-3px;margin-right:4px}
+@media (prefers-reduced-motion:reduce){.ntick.pop .box,.ntick.pop .tk,.ntick.pop .ring{animation:none}}
 </style>
 
 
@@ -412,7 +428,7 @@ select{height:38px;border:none;border-radius:8px;background:var(--field);color:v
 <div class="hint" id="rhint" hidden>Pick a day and a time. Tap the chosen day again to remove the reminder. For a phone alert at that exact time, save the note, then tap the calendar icon on it.</div>
 </div>
 <div class="ndots" id="ndots"></div>
-<div class="nrow"><button class="chipb" id="rtoggle" type="button"><span class="ms">add_alert</span><span id="rtl">Remind me</span></button><button class="btn b-text" id="nsave">Save</button></div>
+<div class="nrow"><span class="nopt"><button class="chipb" id="rtoggle" type="button"><span class="ms">add_alert</span><span id="rtl">Remind me</span></button><button class="chipb" id="ntaskb" type="button"><span class="ms">task_alt</span>Task</button><button class="chipb" id="npinb" type="button"><span class="ms">push_pin</span>Pin</button></span><button class="btn b-text" id="nsave">Save</button></div>
 <div class="msg" id="nm"></div>
 </section>
 <div id="nlist"></div>
@@ -712,42 +728,80 @@ renderDots();
 function mkIB(icon,title,cls){const b=mkEl("button","ib sm "+(cls||""));b.type="button";b.appendChild(msEl(icon));b.title=title;b.setAttribute("aria-label",title);return b}
 function autosize(){const t=document.getElementById("ni");t.style.height="auto";t.style.height=Math.min(t.scrollHeight,260)+"px"}
 function syncOpen(){document.getElementById("composer").classList.toggle("open",document.getElementById("ni").value.trim()!==""||editId!==null||!document.getElementById("rbox").hidden)}
+let ntask=false,npin=false,lastTaskTick=null;
+function syncOpts(){
+  document.getElementById("ntaskb").classList.toggle("on",ntask);
+  document.getElementById("npinb").classList.toggle("on",npin);
+}
+document.getElementById("ntaskb").onclick=()=>{ntask=!ntask;syncOpts()};
+document.getElementById("npinb").onclick=()=>{npin=!npin;syncOpts()};
+function purgeDone(){
+  const now=Date.now(),before=notes.length;
+  notes=notes.filter(n=>!(n.tk&&typeof n.dn==="number"&&typeof n.pn!=="number"&&now-n.dn>=86400000));
+  if(notes.length!==before)saveNotes();
+}
+function noteCard(n){
+  const pinned=typeof n.pn==="number",kk=colorOf(n),c=mkEl("div","note nk"+kk+(n.tk&&n.dn?" tdone":""));
+  const top=mkEl("div","ntop");
+  if(n.tk){
+    const tb=mkEl("button","ntick"+(n.dn?" on":"")+(lastTaskTick===n.id&&n.dn?" pop":""));tb.type="button";
+    tb.setAttribute("aria-label",n.dn?"Mark as not done":"Mark as done");tb.innerHTML=tickSvg();
+    tb.onclick=()=>{if(n.dn)delete n.dn;else n.dn=Date.now();saveNotes();lastTaskTick=n.id;renderNotes();lastTaskTick=null;lsub()};
+    top.appendChild(tb);
+  }
+  top.appendChild(mkEl("div","ntxt",n.text));c.appendChild(top);
+  if(n.r){const rc=mkEl("div","rchip"+(n.rd?" done":""));rc.appendChild(msEl(n.rd?"check":"notifications"));rc.appendChild(document.createTextNode(fmtR(n.r)+(n.rd?" · done":"")));c.appendChild(rc)}
+  const m=mkEl("div","nmeta");
+  let extra="";
+  if(n.tk&&n.dn)extra=pinned?" · done":" · done, clears in "+Math.max(1,Math.ceil((86400000-(Date.now()-n.dn))/3600000))+" h";
+  const tm=mkEl("span","tm");tm.appendChild(mkEl("i","dotk"));
+  tm.appendChild(document.createTextNode(new Date(n.t).toLocaleTimeString("en-IN",{hour:"numeric",minute:"2-digit"})+(n.e?" · edited":"")+extra));m.appendChild(tm);
+  const acts=mkEl("span","acts");
+  const pb=mkIB("push_pin",pinned?"Unpin":"Pin note",pinned?"pinon":"");
+  pb.onclick=()=>{if(pinned)delete n.pn;else n.pn=Date.now();saveNotes();renderNotes();lsub()};
+  acts.appendChild(pb);
+  if(n.r){const cb=mkIB("event","Add to calendar");cb.onclick=()=>addToCal(n);acts.appendChild(cb)}
+  if(/Android/.test(navigator.userAgent||"")&&!n.rd&&!n.dn&&n.r&&n.r>Date.now()&&n.r-Date.now()<=86400000){
+    const ab=mkIB("alarm","Set phone alarm");ab.onclick=()=>setAlarm(n);acts.appendChild(ab);
+  }
+  const eb=mkIB("edit","Edit");
+  eb.onclick=()=>{
+    editId=n.id;const ni=document.getElementById("ni");ni.value=n.text;setR(n.r||null);ncolor=colorOf(n);renderDots();
+    ntask=!!n.tk;npin=typeof n.pn==="number";syncOpts();
+    document.getElementById("nsave").textContent="Update";document.getElementById("ehead").hidden=false;
+    document.getElementById("nm").textContent="";autosize();syncOpen();ni.focus();window.scrollTo(0,0);
+  };
+  const db=mkIB("delete","Delete","del");
+  db.onclick=()=>{
+    if(!db.dataset.arm){
+      db.dataset.arm="1";db.classList.add("arm");db.replaceChildren(document.createTextNode("Delete?"));
+      setTimeout(()=>{if(db.isConnected){delete db.dataset.arm;db.classList.remove("arm");db.replaceChildren(msEl("delete"))}},4000);
+      return;
+    }
+    notes=notes.filter(x=>x.id!==n.id);saveNotes();
+    if(editId===n.id)resetNoteForm();
+    renderNotes();lsub();
+  };
+  acts.appendChild(eb);acts.appendChild(db);m.appendChild(acts);c.appendChild(m);
+  return c;
+}
 function renderNotes(){
+  purgeDone();
   const l=document.getElementById("nlist");l.innerHTML="";
-  document.getElementById("ncount").textContent=notes.length?notes.length+(notes.length===1?" note":" notes"):"Nothing yet";
+  const open=notes.filter(n=>n.tk&&!n.dn).length;
+  document.getElementById("ncount").textContent=notes.length?notes.length+(notes.length===1?" note":" notes")+(open?" · "+open+" to do":""):"Nothing yet";
   if(!notes.length){const e=mkEl("div","empty");e.appendChild(msEl("sticky_note_2"));e.appendChild(mkEl("div","","Notes you add appear here"));l.appendChild(e)}
+  const pinned=notes.filter(n=>typeof n.pn==="number").sort((a,b)=>b.pn-a.pn);
+  const rest=notes.filter(n=>typeof n.pn!=="number").sort((a,b)=>b.t-a.t);
+  if(pinned.length){
+    const h=mkEl("div","ngrp");h.appendChild(msEl("push_pin"));h.appendChild(document.createTextNode("Pinned"));l.appendChild(h);
+    pinned.forEach(n=>l.appendChild(noteCard(n)));
+  }
   let last="";
-  notes.slice().sort((a,b)=>b.t-a.t).forEach((n,ix)=>{
+  rest.forEach(n=>{
     const k=fmt(new Date(n.t));
     if(k!==last){l.appendChild(mkEl("div","ngrp",nlabel(k)));last=k}
-    const kk=colorOf(n),c=mkEl("div","note nk"+kk);
-    c.appendChild(mkEl("div","ntxt",n.text));
-    if(n.r){const rc=mkEl("div","rchip"+(n.rd?" done":""));rc.appendChild(msEl(n.rd?"check":"notifications"));rc.appendChild(document.createTextNode(fmtR(n.r)+(n.rd?" · done":"")));c.appendChild(rc)}
-    const m=mkEl("div","nmeta");
-    const tm=mkEl("span","tm");tm.appendChild(mkEl("i","dotk"));tm.appendChild(document.createTextNode(new Date(n.t).toLocaleTimeString("en-IN",{hour:"numeric",minute:"2-digit"})+(n.e?" · edited":"")));m.appendChild(tm);
-    const acts=mkEl("span","acts");
-    if(n.r){const cb=mkIB("event","Add to calendar");cb.onclick=()=>addToCal(n);acts.appendChild(cb)}
-    if(/Android/.test(navigator.userAgent||"")&&!n.rd&&n.r&&n.r>Date.now()&&n.r-Date.now()<=86400000){
-      const ab=mkIB("alarm","Set phone alarm");ab.onclick=()=>setAlarm(n);acts.appendChild(ab);
-    }
-    const eb=mkIB("edit","Edit");
-    eb.onclick=()=>{
-      editId=n.id;const ni=document.getElementById("ni");ni.value=n.text;setR(n.r||null);ncolor=colorOf(n);renderDots();
-      document.getElementById("nsave").textContent="Update";document.getElementById("ehead").hidden=false;
-      document.getElementById("nm").textContent="";autosize();syncOpen();ni.focus();window.scrollTo(0,0);
-    };
-    const db=mkIB("delete","Delete","del");
-    db.onclick=()=>{
-      if(!db.dataset.arm){
-        db.dataset.arm="1";db.classList.add("arm");db.replaceChildren(document.createTextNode("Delete?"));
-        setTimeout(()=>{if(db.isConnected){delete db.dataset.arm;db.classList.remove("arm");db.replaceChildren(msEl("delete"))}},4000);
-        return;
-      }
-      notes=notes.filter(x=>x.id!==n.id);saveNotes();
-      if(editId===n.id)resetNoteForm();
-      renderNotes();
-    };
-    acts.appendChild(eb);acts.appendChild(db);m.appendChild(acts);c.appendChild(m);l.appendChild(c);
+    l.appendChild(noteCard(n));
   });
   renderDue();
 }
@@ -817,7 +871,7 @@ document.getElementById("rpm").onclick=()=>{rpm=1;tchg()};
 document.getElementById("rtoggle").onclick=()=>{const b=document.getElementById("rbox");b.hidden=!b.hidden;if(!b.hidden){drawMini();syncTime();mrefresh();showHint()}syncOpen()};
 setR(null);
 function renderDue(){
-  const dl=notes.filter(n=>n.r&&!n.rd&&n.r<=Date.now()).sort((a,b)=>a.r-b.r);
+  const dl=notes.filter(n=>n.r&&!n.rd&&!n.dn&&n.r<=Date.now()).sort((a,b)=>a.r-b.r);
   ["dueb","dueb2"].forEach(id=>{
     const box=document.getElementById(id);box.innerHTML="";
     dl.forEach(n=>{
@@ -834,9 +888,10 @@ function renderDue(){
   });
 }
 function checkDue(){
+  const _nb=notes.length;purgeDone();if(notes.length!==_nb&&typeof curView!=="undefined"&&curView==="notes")renderNotes();
   const now=Date.now();let ch=false;
   notes.forEach(n=>{
-    if(n.r&&!n.rd&&n.r<=now&&!n.nt){
+    if(n.r&&!n.rd&&!n.dn&&n.r<=now&&!n.nt){
       n.nt=1;ch=true;
       try{if("Notification" in window&&Notification.permission==="granted")new Notification("Reminder",{body:n.text.slice(0,120)})}catch(e){}
     }
@@ -886,7 +941,7 @@ function addToCal(n){
   if(!w)icsDownload(n);
 }
 function resetNoteForm(){
-  editId=null;document.getElementById("ni").value="";autosize();setR(null);ncolor=0;renderDots();
+  editId=null;document.getElementById("ni").value="";autosize();setR(null);ncolor=0;renderDots();ntask=false;npin=false;syncOpts();
   document.getElementById("nsave").textContent="Save";document.getElementById("ehead").hidden=true;syncOpen();
 }
 document.getElementById("nsave").onclick=()=>{
@@ -895,8 +950,8 @@ document.getElementById("nsave").onclick=()=>{
   const r=getR();
   if(r&&(isNaN(r)||r<=Date.now())){m.textContent="Pick a time in the future.";return}
   if(r&&"Notification" in window&&Notification.permission==="default"){try{Notification.requestPermission()}catch(e){}}
-  if(editId){const n=notes.find(x=>x.id===editId);if(n){n.text=t.slice(0,2000);n.e=1;n.k=ncolor;if(r){if(n.r!==r){n.r=r;delete n.rd;delete n.nt}}else{delete n.r;delete n.rd;delete n.nt}}}
-  else{const n={id:"n"+Date.now().toString(36)+Math.random().toString(36).slice(2,5),t:Date.now(),text:t.slice(0,2000),k:ncolor};if(r)n.r=r;notes.push(n)}
+  if(editId){const n=notes.find(x=>x.id===editId);if(n){n.text=t.slice(0,2000);n.e=1;n.k=ncolor;if(ntask)n.tk=1;else{delete n.tk;delete n.dn}if(npin){if(typeof n.pn!=="number")n.pn=Date.now()}else delete n.pn;if(r){if(n.r!==r){n.r=r;delete n.rd;delete n.nt}}else{delete n.r;delete n.rd;delete n.nt}}}
+  else{const n={id:"n"+Date.now().toString(36)+Math.random().toString(36).slice(2,5),t:Date.now(),text:t.slice(0,2000),k:ncolor};if(r)n.r=r;if(ntask)n.tk=1;if(npin)n.pn=Date.now();notes.push(n)}
   saveNotes();resetNoteForm();m.textContent="Saved.";
   setTimeout(()=>{if(m.textContent==="Saved.")m.textContent=""},1500);
   renderNotes();
@@ -905,6 +960,7 @@ document.getElementById("nsave").onclick=()=>{
 };
 document.getElementById("ncancel").onclick=()=>{resetNoteForm();document.getElementById("nm").textContent="";if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();syncOpen()};
 function lsub(){
+  purgeDone();
   renderDue();
   document.getElementById("hello").textContent=helloText();
   document.getElementById("ldate").textContent=new Date().toLocaleDateString("en-IN",{weekday:"long",day:"numeric",month:"long"});
@@ -913,9 +969,10 @@ function lsub(){
   document.getElementById("t1s").textContent=P.length?"practices done today":"Set up your practices";
   document.getElementById("t1b").style.width=P.length?Math.round(_tp/P.length*100)+"%":"0%";
   document.getElementById("t2m").textContent=String(notes.length);
-  document.getElementById("t2s").textContent=notes.length===1?"note":"notes";
-  const _ln=notes.slice().sort((a,b)=>b.t-a.t)[0];
-  document.getElementById("t2p").textContent=_ln?_ln.text.split("\n")[0].slice(0,80):"Write your first note";
+  const _ot=notes.filter(n=>n.tk&&!n.dn).length;
+  document.getElementById("t2s").textContent=(notes.length===1?"note":"notes")+(_ot?" · "+_ot+(_ot===1?" task":" tasks")+" to do":"");
+  const _pn=notes.filter(n=>typeof n.pn==="number").sort((a,b)=>b.pn-a.pn)[0],_ln=_pn||notes.slice().sort((a,b)=>b.t-a.t)[0];
+  document.getElementById("t2p").textContent=_ln?(_pn?"Pinned: ":"")+_ln.text.split("\n")[0].slice(0,80):"Write your first note";
   const _nw=new Date(),_ml=xmonthExp(mkey(_nw.getFullYear(),_nw.getMonth())),_mt=sumA(_ml);
   document.getElementById("t3m").textContent=inr(_mt);
   document.getElementById("t3s").textContent=expenses.length?"spent this month":"Track what you spend";
@@ -993,7 +1050,7 @@ document.getElementById("rs").onclick=()=>{
     if(!d||typeof d!=="object"||Array.isArray(d))throw 0;
     if(d.v===2&&d.log&&typeof d.log==="object"){
       log=d.log;
-      if(Array.isArray(d.notes)){notes=d.notes.filter(n=>n&&n.id&&typeof n.text==="string"&&typeof n.t==="number").map(n=>({id:String(n.id),t:n.t,text:n.text.slice(0,2000),...(n.e?{e:1}:{}),...(typeof n.r==="number"?{r:n.r}:{}),...(n.rd?{rd:1}:{}),...(typeof n.k==="number"?{k:n.k}:{})}));saveNotes();renderNotes()}
+      if(Array.isArray(d.notes)){notes=d.notes.filter(n=>n&&n.id&&typeof n.text==="string"&&typeof n.t==="number").map(n=>({id:String(n.id),t:n.t,text:n.text.slice(0,2000),...(n.e?{e:1}:{}),...(typeof n.r==="number"?{r:n.r}:{}),...(n.rd?{rd:1}:{}),...(typeof n.k==="number"?{k:n.k}:{}),...(n.tk?{tk:1}:{}),...(typeof n.dn==="number"?{dn:n.dn}:{}),...(typeof n.pn==="number"?{pn:n.pn}:{})}));saveNotes();renderNotes()}
       if(Array.isArray(d.expenses)){expenses=d.expenses.filter(x=>x&&x.id&&typeof x.a==="number"&&typeof x.d==="string").map(x=>({id:String(x.id),d:String(x.d).slice(0,10),a:x.a,n:String(x.n||"").slice(0,60),c:String(x.c||"other"),p:x.p===2?2:(x.p===1?1:0),...(x.p===2&&typeof x.s==="number"?{s:Math.min(99,Math.max(1,Math.round(x.s)))}:{}),t:typeof x.t==="number"?x.t:Date.now()}));saveExp()}
       if(d.xn&&typeof d.xn==="object"&&!Array.isArray(d.xn)){xn={b:String(d.xn.b||"").slice(0,24)};try{localStorage.setItem(XNKEY,JSON.stringify(xn))}catch(x){}document.getElementById("pname2").value=xn.b}
       if(typeof d.name==="string"){myName=d.name.slice(0,24);try{localStorage.setItem(NMKEY,myName)}catch(x){}document.getElementById("myname").value=myName}
