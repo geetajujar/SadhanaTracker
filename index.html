@@ -300,6 +300,9 @@ select{height:38px;border:none;border-radius:8px;background:var(--field);color:v
 .ib.pinon{color:var(--accent)}.ib.pinon .ms{font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 24}
 .ngrp .ms{font-size:14px;vertical-align:-3px;margin-right:4px}
 @media (prefers-reduced-motion:reduce){.ntick.pop .box,.ntick.pop .tk,.ntick.pop .ring{animation:none}}
+.ntxt.clamp{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.ntog{display:inline-flex;align-items:center;gap:2px;margin-top:6px;height:28px;padding:0 8px 0 0;color:var(--accent);font-size:13px;font-weight:500}
+.ntog .ms{font-size:20px}.ntog.tk{margin-left:40px}
 </style>
 
 
@@ -740,6 +743,7 @@ function purgeDone(){
   notes=notes.filter(n=>!(n.tk&&typeof n.dn==="number"&&typeof n.pn!=="number"&&now-n.dn>=86400000));
   if(notes.length!==before)saveNotes();
 }
+let measure=[];const nexp=new Set();
 function noteCard(n){
   const pinned=typeof n.pn==="number",kk=colorOf(n),c=mkEl("div","note nk"+kk+(n.tk&&n.dn?" tdone":""));
   const top=mkEl("div","ntop");
@@ -749,7 +753,11 @@ function noteCard(n){
     tb.onclick=()=>{if(n.dn)delete n.dn;else n.dn=Date.now();saveNotes();lastTaskTick=n.id;renderNotes();lastTaskTick=null;lsub()};
     top.appendChild(tb);
   }
-  top.appendChild(mkEl("div","ntxt",n.text));c.appendChild(top);
+  const tx=mkEl("div","ntxt"+(nexp.has(n.id)?"":" clamp"),n.text);top.appendChild(tx);c.appendChild(top);
+  const tog=mkEl("button","ntog"+(n.tk?" tk":""));tog.type="button";tog.hidden=true;
+  tog.appendChild(msEl(nexp.has(n.id)?"expand_less":"expand_more"));tog.appendChild(document.createTextNode(nexp.has(n.id)?"Show less":"Show more"));
+  tog.onclick=()=>{if(nexp.has(n.id))nexp.delete(n.id);else nexp.add(n.id);renderNotes()};
+  c.appendChild(tog);measure.push([tx,tog,n.id]);
   if(n.r){const rc=mkEl("div","rchip"+(n.rd?" done":""));rc.appendChild(msEl(n.rd?"check":"notifications"));rc.appendChild(document.createTextNode(fmtR(n.r)+(n.rd?" · done":"")));c.appendChild(rc)}
   const m=mkEl("div","nmeta");
   let extra="";
@@ -786,7 +794,7 @@ function noteCard(n){
   return c;
 }
 function renderNotes(){
-  purgeDone();
+  purgeDone();measure=[];
   const l=document.getElementById("nlist");l.innerHTML="";
   const open=notes.filter(n=>n.tk&&!n.dn).length;
   document.getElementById("ncount").textContent=notes.length?notes.length+(notes.length===1?" note":" notes")+(open?" · "+open+" to do":""):"Nothing yet";
@@ -802,6 +810,10 @@ function renderNotes(){
     const k=fmt(new Date(n.t));
     if(k!==last){l.appendChild(mkEl("div","ngrp",nlabel(k)));last=k}
     l.appendChild(noteCard(n));
+  });
+  measure.forEach(([tx,tog,id])=>{
+    const lh=parseFloat(getComputedStyle(tx).lineHeight)||23,long=tx.scrollHeight>lh*4+2;
+    tog.hidden=!long;if(!long)nexp.delete(id);
   });
   renderDue();
 }
