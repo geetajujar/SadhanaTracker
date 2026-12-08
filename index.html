@@ -127,7 +127,7 @@ input::placeholder,textarea::placeholder{color:var(--mute)}
 textarea#bt{width:100%;margin-top:10px;border:none;border-bottom:2px solid var(--field);border-radius:8px 8px 0 0;background:var(--field);color:var(--ink);font:13px/1.35 monospace;padding:10px}
 .compose{margin:8px 12px 12px;background:var(--panel);border-radius:12px;padding:12px 14px}
 #ni{display:block;width:100%;border:none;outline:none;resize:none;color:var(--ink);font:inherit;font-size:16px;line-height:1.5;padding:2px 0;min-height:30px;max-height:260px;background:transparent}
-.compose:not(.open):not(:focus-within) .nrow{display:none}
+.compose:not(.open):not(:focus-within) #nsave{display:none}
 .nrow{display:flex;align-items:center;justify-content:space-between;margin-top:8px}
 .chipb{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 14px 0 10px;border-radius:16px;border:1px solid var(--field);font-size:13px;color:var(--mute);transition:background .15s}
 .chipb .ms{font-size:18px}.chipb:hover{background:var(--hover)}.chipb.on{background:var(--accent-soft);border-color:transparent;color:var(--accent)}
@@ -305,8 +305,13 @@ select{height:38px;border:none;border-radius:8px;background:var(--field);color:v
 .ntog .ms{font-size:20px}.ntog.tk{margin-left:40px}
 .note{padding:10px 14px 0;border-radius:12px}
 .nmeta{min-height:36px;margin-top:0}
-.ntxt.tap{cursor:pointer}
+.note.tap{cursor:pointer}
 .ib.ntg{color:var(--accent)}
+.note{position:relative}
+.npin{position:absolute;top:2px;right:2px;color:var(--mute);opacity:.75}
+.npin.pinon{opacity:1}
+.note .ntop .ntxt{padding-right:26px}
+.btn.b-fill#nsave{min-width:84px}
 </style>
 
 
@@ -435,7 +440,7 @@ select{height:38px;border:none;border-radius:8px;background:var(--field);color:v
 <div class="hint" id="rhint" hidden>Pick a day and a time. Tap the chosen day again to remove the reminder. For a phone alert at that exact time, save the note, then tap the calendar icon on it.</div>
 </div>
 <div class="ndots" id="ndots"></div>
-<div class="nrow"><span class="nopt"><button class="chipb" id="rtoggle" type="button"><span class="ms">add_alert</span><span id="rtl">Remind me</span></button><button class="chipb" id="ntaskb" type="button"><span class="ms">task_alt</span>Task</button><button class="chipb" id="npinb" type="button"><span class="ms">push_pin</span>Pin</button></span><button class="btn b-text" id="nsave">Save</button></div>
+<div class="nrow"><span class="nopt"><button class="chipb" id="rtoggle" type="button"><span class="ms">add_alert</span><span id="rtl">Remind me</span></button><button class="chipb" id="ntaskb" type="button"><span class="ms">task_alt</span>Task</button><button class="chipb" id="npinb" type="button"><span class="ms">push_pin</span>Pin</button></span><button class="btn b-fill" id="nsave">Save</button></div>
 <div class="msg" id="nm"></div>
 </section>
 <div id="nlist"></div>
@@ -758,6 +763,14 @@ function purgeDone(){
   notes=notes.filter(n=>!(n.tk&&typeof n.dn==="number"&&typeof n.pn!=="number"&&now-n.dn>=86400000));
   if(notes.length!==before)saveNotes();
 }
+function startNoteEdit(n,openR){
+  editId=n.id;const ni=document.getElementById("ni");ni.value=n.text;setR(n.r||null);ncolor=colorOf(n);renderDots();
+  ntask=!!n.tk;npin=typeof n.pn==="number";syncOpts();
+  document.getElementById("nsave").textContent="Update";document.getElementById("ehead").hidden=false;
+  document.getElementById("nm").textContent="";autosize();
+  if(openR){document.getElementById("rbox").hidden=false;drawMini();syncTime();mrefresh()}
+  syncOpen();ni.focus();window.scrollTo(0,0);
+}
 let measure=[];const nexp=new Set();
 function noteCard(n){
   const pinned=typeof n.pn==="number",kk=colorOf(n),c=mkEl("div","note nk"+kk+(n.tk&&n.dn?" tdone":""));
@@ -776,23 +789,16 @@ function noteCard(n){
   const tm=mkEl("span","tm");tm.appendChild(mkEl("i","dotk"));
   tm.appendChild(document.createTextNode(new Date(n.t).toLocaleTimeString("en-IN",{hour:"numeric",minute:"2-digit"})+(n.e?" · edited":"")+extra));m.appendChild(tm);
   const acts=mkEl("span","acts");
-  const tog=mkIB(nexp.has(n.id)?"expand_less":"expand_more",nexp.has(n.id)?"Show less":"Show more","ntg");tog.hidden=true;
-  tog.onclick=()=>{if(nexp.has(n.id))nexp.delete(n.id);else nexp.add(n.id);renderNotes()};
-  acts.appendChild(tog);measure.push([tx,tog,n.id]);
+  measure.push([tx,c,n.id]);
   const pb=mkIB("push_pin",pinned?"Unpin":"Pin note",pinned?"pinon":"");
   pb.onclick=()=>{if(pinned)delete n.pn;else n.pn=Date.now();saveNotes();renderNotes();lsub()};
-  acts.appendChild(pb);
-  if(n.r){const cb=mkIB("event","Add to calendar");cb.onclick=()=>addToCal(n);acts.appendChild(cb)}
+  pb.classList.add("npin");c.appendChild(pb);
+  {const cb=mkIB("event",n.r?"Add to calendar":"Set a reminder");cb.onclick=()=>{if(n.r)addToCal(n);else startNoteEdit(n,true)};acts.appendChild(cb)}
   if(/Android/.test(navigator.userAgent||"")&&!n.rd&&!n.dn&&n.r&&n.r>Date.now()&&n.r-Date.now()<=86400000){
     const ab=mkIB("alarm","Set phone alarm");ab.onclick=()=>setAlarm(n);acts.appendChild(ab);
   }
   const eb=mkIB("edit","Edit");
-  eb.onclick=()=>{
-    editId=n.id;const ni=document.getElementById("ni");ni.value=n.text;setR(n.r||null);ncolor=colorOf(n);renderDots();
-    ntask=!!n.tk;npin=typeof n.pn==="number";syncOpts();
-    document.getElementById("nsave").textContent="Update";document.getElementById("ehead").hidden=false;
-    document.getElementById("nm").textContent="";autosize();syncOpen();ni.focus();window.scrollTo(0,0);
-  };
+  eb.onclick=()=>startNoteEdit(n,false);
   const db=mkIB("delete","Delete","del");
   db.onclick=()=>{
     if(!db.dataset.arm){
@@ -825,9 +831,11 @@ function renderNotes(){
     if(k!==last){l.appendChild(mkEl("div","ngrp",nlabel(k)));last=k}
     l.appendChild(noteCard(n));
   });
-  measure.forEach(([tx,tog,id])=>{
+  measure.forEach(([tx,card,id])=>{
     const lh=parseFloat(getComputedStyle(tx).lineHeight)||23,long=tx.scrollHeight>lh*2+2;
-    tog.hidden=!long;if(!long)nexp.delete(id);else{tx.classList.add("tap");tx.onclick=()=>tog.click()}
+    if(!long){nexp.delete(id);return}
+    card.classList.add("tap");
+    card.onclick=e=>{if(e.target.closest("button"))return;if(nexp.has(id))nexp.delete(id);else nexp.add(id);renderNotes()};
   });
   renderDue();
 }
