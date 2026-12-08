@@ -300,9 +300,13 @@ select{height:38px;border:none;border-radius:8px;background:var(--field);color:v
 .ib.pinon{color:var(--accent)}.ib.pinon .ms{font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 24}
 .ngrp .ms{font-size:14px;vertical-align:-3px;margin-right:4px}
 @media (prefers-reduced-motion:reduce){.ntick.pop .box,.ntick.pop .tk,.ntick.pop .ring{animation:none}}
-.ntxt.clamp{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.ntxt.clamp{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .ntog{display:inline-flex;align-items:center;gap:2px;margin-top:6px;height:28px;padding:0 8px 0 0;color:var(--accent);font-size:13px;font-weight:500}
 .ntog .ms{font-size:20px}.ntog.tk{margin-left:40px}
+.note{padding:10px 14px 0;border-radius:12px}
+.nmeta{min-height:36px;margin-top:0}
+.ntxt.tap{cursor:pointer}
+.ib.ntg{color:var(--accent)}
 </style>
 
 
@@ -467,7 +471,6 @@ select{height:38px;border:none;border-radius:8px;background:var(--field);color:v
 <div class="msg" id="xm"></div>
 </section>
 
-<div id="xlist"></div>
 </div>
 
 <div id="xsv" hidden>
@@ -499,6 +502,12 @@ select{height:38px;border:none;border-radius:8px;background:var(--field);color:v
 <div class="foot"><button class="btn b-tonal" id="xsshare"><span class="ms">share</span>Share full summary</button></div>
 </div>
 
+<div id="xmv" hidden>
+<div class="abar"><button class="ib" id="xmback" aria-label="Back"><span class="ms">arrow_back</span></button><div class="bt"><div class="bh">Manage entries</div><div class="bs" id="xmsub"></div></div></div>
+<div class="mhead" style="padding:8px 12px 0"><button class="ib sm" id="xmpv" aria-label="Previous month"><span class="ms">chevron_left</span></button><b id="xmmon"></b><button class="ib sm" id="xmnx" aria-label="Next month"><span class="ms">chevron_right</span></button></div>
+<div id="xlist"></div>
+</div>
+
 <div id="xset" hidden>
 <div class="abar"><button class="ib" id="xsetback" aria-label="Back"><span class="ms">arrow_back</span></button><div class="bt"><div class="bh">Expenses settings</div></div></div>
 
@@ -513,6 +522,12 @@ select{height:38px;border:none;border-radius:8px;background:var(--field);color:v
 <div class="ch"><span class="ms">share</span><h2>Sharing</h2></div>
 <div class="sub">Send the month’s expenses as a message, for example on WhatsApp. Uses the month shown in Expenses.</div>
 <div class="btns"><button class="btn b-tonal" id="xshare"><span class="ms">share</span>Short summary</button><button class="btn b-out" id="xshare2"><span class="ms">description</span>Full summary</button></div>
+</section>
+
+<section class="card">
+<div class="ch"><span class="ms">edit_note</span><h2>Entries</h2></div>
+<div class="sub">Fix a mistake: edit or delete any expense from the month shown in Expenses.</div>
+<button class="btn b-tonal" id="xmanb"><span class="ms">edit_note</span>Edit or delete entries</button>
 </section>
 
 <section class="card">
@@ -754,10 +769,6 @@ function noteCard(n){
     top.appendChild(tb);
   }
   const tx=mkEl("div","ntxt"+(nexp.has(n.id)?"":" clamp"),n.text);top.appendChild(tx);c.appendChild(top);
-  const tog=mkEl("button","ntog"+(n.tk?" tk":""));tog.type="button";tog.hidden=true;
-  tog.appendChild(msEl(nexp.has(n.id)?"expand_less":"expand_more"));tog.appendChild(document.createTextNode(nexp.has(n.id)?"Show less":"Show more"));
-  tog.onclick=()=>{if(nexp.has(n.id))nexp.delete(n.id);else nexp.add(n.id);renderNotes()};
-  c.appendChild(tog);measure.push([tx,tog,n.id]);
   if(n.r){const rc=mkEl("div","rchip"+(n.rd?" done":""));rc.appendChild(msEl(n.rd?"check":"notifications"));rc.appendChild(document.createTextNode(fmtR(n.r)+(n.rd?" · done":"")));c.appendChild(rc)}
   const m=mkEl("div","nmeta");
   let extra="";
@@ -765,6 +776,9 @@ function noteCard(n){
   const tm=mkEl("span","tm");tm.appendChild(mkEl("i","dotk"));
   tm.appendChild(document.createTextNode(new Date(n.t).toLocaleTimeString("en-IN",{hour:"numeric",minute:"2-digit"})+(n.e?" · edited":"")+extra));m.appendChild(tm);
   const acts=mkEl("span","acts");
+  const tog=mkIB(nexp.has(n.id)?"expand_less":"expand_more",nexp.has(n.id)?"Show less":"Show more","ntg");tog.hidden=true;
+  tog.onclick=()=>{if(nexp.has(n.id))nexp.delete(n.id);else nexp.add(n.id);renderNotes()};
+  acts.appendChild(tog);measure.push([tx,tog,n.id]);
   const pb=mkIB("push_pin",pinned?"Unpin":"Pin note",pinned?"pinon":"");
   pb.onclick=()=>{if(pinned)delete n.pn;else n.pn=Date.now();saveNotes();renderNotes();lsub()};
   acts.appendChild(pb);
@@ -812,8 +826,8 @@ function renderNotes(){
     l.appendChild(noteCard(n));
   });
   measure.forEach(([tx,tog,id])=>{
-    const lh=parseFloat(getComputedStyle(tx).lineHeight)||23,long=tx.scrollHeight>lh*4+2;
-    tog.hidden=!long;if(!long)nexp.delete(id);
+    const lh=parseFloat(getComputedStyle(tx).lineHeight)||23,long=tx.scrollHeight>lh*2+2;
+    tog.hidden=!long;if(!long)nexp.delete(id);else{tx.classList.add("tap");tx.onclick=()=>tog.click()}
   });
   renderDue();
 }
@@ -1010,11 +1024,13 @@ function showView(v,dir){
   document.getElementById("expv").hidden=v!=="expenses";
   document.getElementById("xsv").hidden=v!=="xsummary";
   document.getElementById("xset").hidden=v!=="xsettings";
+  document.getElementById("xmv").hidden=v!=="xman";
   document.getElementById("notesv").hidden=v!=="notes";
   if(v==="launch")lsub();
   if(v==="notes")renderNotes();
   if(v==="expenses")renderExp();
   if(v==="xsummary")renderXSum();
+  if(v==="xman")renderExp();
   if(v==="travel")renderTravel();
   if(v==="tdetail")renderDetail();
   if(v==="trip")renderTrip();
@@ -1022,7 +1038,7 @@ function showView(v,dir){
   if(v==="settings"){cal();renderPrac()}
   document.getElementById("plus").hidden=v!=="tracker";
   if(dir!=="none"){
-    const el=document.getElementById({launch:"launch",tracker:"home",settings:"settings",notes:"notesv",expenses:"expv",xsummary:"xsv",xsettings:"xset",appset:"aset",travel:"trv",tdetail:"trd",tform:"trf",trip:"trpv",tripform:"trpf"}[v]);
+    const el=document.getElementById({launch:"launch",tracker:"home",settings:"settings",notes:"notesv",expenses:"expv",xsummary:"xsv",xsettings:"xset",xman:"xmv",appset:"aset",travel:"trv",tdetail:"trd",tform:"trf",trip:"trpv",tripform:"trpf"}[v]);
     el.classList.remove("v-fwd","v-back");void el.offsetWidth;el.classList.add(dir==="back"?"v-back":"v-fwd");
   }
   window.scrollTo(0,0);
@@ -1234,6 +1250,9 @@ function renderExp(){
   const key=mkey(xm.y,xm.m);
   const list=xmonthExp(key).sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:b.t-a.t),total=sumA(list);
   document.getElementById("xmon").textContent=new Date(xm.y,xm.m,1).toLocaleDateString("en-IN",{month:"long",year:"numeric"});
+  document.getElementById("xmmon").textContent=new Date(xm.y,xm.m,1).toLocaleDateString("en-IN",{month:"long",year:"numeric"});
+  document.getElementById("xmnx").disabled=(xm.y>_xn.getFullYear()||(xm.y===_xn.getFullYear()&&xm.m>=_xn.getMonth()));
+  document.getElementById("xmsub").textContent=xmonthExp(mkey(xm.y,xm.m)).length+" entries";
   document.getElementById("xnx").disabled=(xm.y>_xn.getFullYear()||(xm.y===_xn.getFullYear()&&xm.m>=_xn.getMonth()));
   document.getElementById("xsub").textContent=list.length?list.length+(list.length===1?" entry":" entries")+" this month":"Nothing added yet";
   document.getElementById("xtotal").textContent=inr(total);
@@ -1298,7 +1317,8 @@ function startExpEdit(e){
   document.getElementById("xa").value=String(e.a);document.getElementById("xn").value=e.n||"";document.getElementById("xd").value=e.d;
   document.getElementById("xsave").textContent="Update";document.getElementById("xehead").hidden=false;
   document.getElementById("xm").textContent="";renderXForm();
-  document.getElementById("xform").scrollIntoView({behavior:"smooth",block:"center"});
+  if(curView==="xman"){if(depth>=2){try{history.go(-2)}catch(e){go("expenses",true)}}else go("expenses",true);setTimeout(()=>document.getElementById("xform").scrollIntoView({behavior:"smooth",block:"center"}),420)}
+  else document.getElementById("xform").scrollIntoView({behavior:"smooth",block:"center"});
 }
 document.getElementById("xsave").onclick=()=>{
   const m=document.getElementById("xm"),raw=document.getElementById("xa").value.replace(/[,₹\s]/g,"");
@@ -1394,6 +1414,10 @@ function shareMonth(full){
 document.getElementById("xgear").onclick=()=>go("xsettings");
 document.getElementById("xsetback").onclick=()=>back("expenses");
 document.getElementById("xfull").onclick=()=>go("xsummary");
+document.getElementById("xmanb").onclick=()=>go("xman");
+document.getElementById("xmback").onclick=()=>back("expenses");
+document.getElementById("xmpv").onclick=()=>{xm=xm.m===0?{y:xm.y-1,m:11}:{y:xm.y,m:xm.m-1};renderExp()};
+document.getElementById("xmnx").onclick=()=>{xm=xm.m===11?{y:xm.y+1,m:0}:{y:xm.y,m:xm.m+1};renderExp()};
 document.getElementById("xsback").onclick=()=>back("expenses");
 document.getElementById("xshare").onclick=()=>shareMonth(false);
 document.getElementById("xshare2").onclick=()=>shareMonth(true);
