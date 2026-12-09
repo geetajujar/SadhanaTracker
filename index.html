@@ -437,6 +437,7 @@ select{height:38px;border:none;border-radius:8px;background:var(--field);color:v
 <div id="rbox" hidden>
 <div class="rtop"><span class="rtime"><span class="ms">schedule</span><select id="rh"></select><span>:</span><select id="rm"></select><span class="ampm"><button type="button" id="ram" class="ap">AM</button><button type="button" id="rpm" class="ap">PM</button></span></span></div>
 <div class="mc" id="mc"></div>
+<button class="chipb" id="ncalb" type="button" style="margin-top:10px"><span class="ms">event</span>Also add to my phone calendar</button>
 <div class="hint" id="rhint" hidden>Pick a day and a time. Tap the chosen day again to remove the reminder. For a phone alert at that exact time, save the note, then tap the calendar icon on it.</div>
 </div>
 <div class="ndots" id="ndots"></div>
@@ -751,13 +752,15 @@ renderDots();
 function mkIB(icon,title,cls){const b=mkEl("button","ib sm "+(cls||""));b.type="button";b.appendChild(msEl(icon));b.title=title;b.setAttribute("aria-label",title);return b}
 function autosize(){const t=document.getElementById("ni");t.style.height="auto";t.style.height=Math.min(t.scrollHeight,260)+"px"}
 function syncOpen(){document.getElementById("composer").classList.toggle("open",document.getElementById("ni").value.trim()!==""||editId!==null||!document.getElementById("rbox").hidden)}
-let ntask=false,npin=false,lastTaskTick=null;
+let ntask=false,npin=false,ncal=false,lastTaskTick=null;
 function syncOpts(){
   document.getElementById("ntaskb").classList.toggle("on",ntask);
   document.getElementById("npinb").classList.toggle("on",npin);
+  document.getElementById("ncalb").classList.toggle("on",ncal);
 }
 document.getElementById("ntaskb").onclick=()=>{ntask=!ntask;syncOpts()};
 document.getElementById("npinb").onclick=()=>{npin=!npin;syncOpts()};
+document.getElementById("ncalb").onclick=()=>{ncal=!ncal;syncOpts()};
 function purgeDone(){
   const now=Date.now(),before=notes.length;
   notes=notes.filter(n=>!(n.tk&&typeof n.dn==="number"&&typeof n.pn!=="number"&&now-n.dn>=86400000));
@@ -810,7 +813,7 @@ function noteCard(n){
     if(editId===n.id)resetNoteForm();
     renderNotes();lsub();
   };
-  acts.appendChild(eb);acts.appendChild(db);m.appendChild(acts);c.appendChild(m);
+  acts.appendChild(eb);if(!n.tk||pinned)acts.appendChild(db);m.appendChild(acts);c.appendChild(m);
   return c;
 }
 function renderNotes(){
@@ -822,7 +825,6 @@ function renderNotes(){
   const pinned=notes.filter(n=>typeof n.pn==="number").sort((a,b)=>b.pn-a.pn);
   const rest=notes.filter(n=>typeof n.pn!=="number").sort((a,b)=>b.t-a.t);
   if(pinned.length){
-    const h=mkEl("div","ngrp");h.appendChild(msEl("push_pin"));h.appendChild(document.createTextNode("Pinned"));l.appendChild(h);
     pinned.forEach(n=>l.appendChild(noteCard(n)));
   }
   let last="";
@@ -975,7 +977,7 @@ function addToCal(n){
   if(!w)icsDownload(n);
 }
 function resetNoteForm(){
-  editId=null;document.getElementById("ni").value="";autosize();setR(null);ncolor=0;renderDots();ntask=false;npin=false;syncOpts();
+  editId=null;document.getElementById("ni").value="";autosize();setR(null);ncolor=0;renderDots();ntask=false;npin=false;ncal=false;syncOpts();
   document.getElementById("nsave").textContent="Save";document.getElementById("ehead").hidden=true;syncOpen();
 }
 document.getElementById("nsave").onclick=()=>{
@@ -984,9 +986,11 @@ document.getElementById("nsave").onclick=()=>{
   const r=getR();
   if(r&&(isNaN(r)||r<=Date.now())){m.textContent="Pick a time in the future.";return}
   if(r&&"Notification" in window&&Notification.permission==="default"){try{Notification.requestPermission()}catch(e){}}
-  if(editId){const n=notes.find(x=>x.id===editId);if(n){n.text=t.slice(0,2000);n.e=1;n.k=ncolor;if(ntask)n.tk=1;else{delete n.tk;delete n.dn}if(npin){if(typeof n.pn!=="number")n.pn=Date.now()}else delete n.pn;if(r){if(n.r!==r){n.r=r;delete n.rd;delete n.nt}}else{delete n.r;delete n.rd;delete n.nt}}}
-  else{const n={id:"n"+Date.now().toString(36)+Math.random().toString(36).slice(2,5),t:Date.now(),text:t.slice(0,2000),k:ncolor};if(r)n.r=r;if(ntask)n.tk=1;if(npin)n.pn=Date.now();notes.push(n)}
+  let savedNote=null;const _wasCal=ncal;
+  if(editId){const n=notes.find(x=>x.id===editId);if(n){savedNote=n;n.text=t.slice(0,2000);n.e=1;n.k=ncolor;if(ntask)n.tk=1;else{delete n.tk;delete n.dn}if(npin){if(typeof n.pn!=="number")n.pn=Date.now()}else delete n.pn;if(r){if(n.r!==r){n.r=r;delete n.rd;delete n.nt}}else{delete n.r;delete n.rd;delete n.nt}}}
+  else{const n={id:"n"+Date.now().toString(36)+Math.random().toString(36).slice(2,5),t:Date.now(),text:t.slice(0,2000),k:ncolor};if(r)n.r=r;if(ntask)n.tk=1;if(npin)n.pn=Date.now();notes.push(n);savedNote=n}
   saveNotes();resetNoteForm();m.textContent="Saved.";
+  if(_wasCal&&savedNote&&savedNote.r)setTimeout(()=>addToCal(savedNote),60);
   setTimeout(()=>{if(m.textContent==="Saved.")m.textContent=""},1500);
   renderNotes();
   if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
