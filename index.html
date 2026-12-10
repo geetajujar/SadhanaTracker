@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Sadhana Tracker</title>
+<title>SaDhan</title>
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0..1,0&display=block">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Sadhana">
+<meta name="apple-mobile-web-app-title" content="SaDhan">
 <style>
 :root{--bg:#0b141a;--panel:#111b21;--bar:#202c33;--field:#2a3942;--ink:#e9edef;--mute:#8696a0;--line:#222d34;--accent:#f5902c;--accent-ink:#1a1209;--accent-soft:rgba(245,144,44,.16);--hover:rgba(255,255,255,.06);--track:#2a3942;--red:#f15c6d;--red-soft:rgba(241,92,109,.14);--chip:#182229;--toast:#2a3942;--pri:var(--accent);color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 :root[data-theme="light"]{--bg:#e8e4dc;--panel:#f2efe8;--bar:#f2efe8;--field:#e3ded4;--ink:#2a2723;--mute:#6f685e;--line:#d8d2c6;--accent:#c96300;--accent-ink:#fff;--accent-soft:rgba(201,99,0,.13);--hover:rgba(60,45,20,.06);--track:#d9d3c7;--red:#c0392b;--red-soft:rgba(192,57,43,.1);--chip:#dcd6ca;--toast:#3a3631;color-scheme:light}
@@ -312,6 +312,21 @@ select{height:38px;border:none;border-radius:8px;background:var(--field);color:v
 .npin.pinon{opacity:1}
 .note .ntop .ntxt{padding-right:26px}
 .btn.b-fill#nsave{min-width:84px}
+.sfoot{justify-content:space-between;align-items:center}
+.lkinfo{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--mute)}
+.lkinfo .ms{font-size:18px}
+.brand{font-size:12px;font-weight:700;letter-spacing:1.4px;color:var(--accent);line-height:14px;margin-bottom:2px}
+.pmcard{text-align:center;padding:20px 16px}
+.pmmode{font-size:14px;font-weight:500;color:var(--accent);letter-spacing:.4px;text-transform:uppercase}
+.pmring{position:relative;width:240px;height:240px;margin:12px auto 18px}
+.pmring svg{width:100%;height:100%;display:block}
+.pmtrack{fill:none;stroke:var(--track);stroke-width:10}
+#pmarc{fill:none;stroke:var(--accent);stroke-width:10;stroke-linecap:round;transition:stroke-dashoffset .3s linear}
+#pmarc.brk{stroke:var(--n2)}
+.pmtime{position:absolute;inset:0;display:grid;place-items:center;font-size:54px;font-weight:300;font-variant-numeric:tabular-nums;letter-spacing:1px}
+.pmbtns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px}
+.pmstat{margin:16px 0 8px;font-size:14px;color:var(--mute)}
+.pmcard .fld{text-align:left}
 </style>
 
 
@@ -321,13 +336,14 @@ select{height:38px;border:none;border-radius:8px;background:var(--field);color:v
 <div class="wrap">
 
 <div id="launch">
-<div class="abar home"><div class="bt"><div class="bh hello" id="hello">नमस्ते</div><div class="bs" id="ldate"></div></div><button class="ib" id="lgear" aria-label="Settings"><span class="ms">settings</span></button></div>
+<div class="abar home"><div class="bt"><div class="brand">SaDhan</div><div class="bh hello" id="hello">नमस्ते</div><div class="bs" id="ldate"></div></div><button class="ib" id="lgear" aria-label="Settings"><span class="ms">settings</span></button></div>
 <div id="dueb2"></div>
 <div class="ocards">
-<button class="ocard" id="t1"><div class="oh"><span class="av"><span class="ms fill">self_improvement</span></span><b>Sadhana</b><span class="ms chev">chevron_right</span></div><div class="om" id="t1m">–</div><div class="oc" id="t1s"></div><div class="obar"><div id="t1b"></div></div></button>
+<button class="ocard" id="t1"><div class="oh"><span class="av"><span class="ms fill">self_improvement</span></span><b>Sadhana</b></div><div class="om" id="t1m">–</div><div class="oc" id="t1s"></div><div class="obar"><div id="t1b"></div></div></button>
 <button class="ocard" id="t2"><div class="oh"><span class="av"><span class="ms fill">sticky_note_2</span></span><b>Notes</b></div><div class="om" id="t2m">0</div><div class="oc" id="t2s"></div><div class="op" id="t2p"></div></button>
 <button class="ocard" id="t3"><div class="oh"><span class="av"><span class="ms fill">account_balance_wallet</span></span><b>Expenses</b></div><div class="om" id="t3m">₹0</div><div class="oc" id="t3s"></div><div class="op" id="t3p"></div></button>
-<button class="ocard ofull" id="t4"><div class="oh"><span class="av"><span class="ms fill">explore</span></span><b>Travel</b><span class="ms chev">chevron_right</span></div><div class="om" id="t4m">0</div><div class="oc" id="t4s"></div><div class="op" id="t4p"></div></button>
+<button class="ocard" id="t4"><div class="oh"><span class="av"><span class="ms fill">explore</span></span><b>Travel</b></div><div class="om" id="t4m">0</div><div class="oc" id="t4s"></div><div class="op" id="t4p"></div></button>
+<button class="ocard" id="t5"><div class="oh"><span class="av"><span class="ms fill">timer</span></span><b>Focus</b></div><div class="om" id="t5m">0</div><div class="oc" id="t5s"></div><div class="op" id="t5p"></div></button>
 </div>
 </div>
 
@@ -393,6 +409,18 @@ select{height:38px;border:none;border-radius:8px;background:var(--field);color:v
 <div class="sub">Add up to 2 photos so you remember this place.</div>
 <div class="tph" id="tph"></div>
 <input id="tfile" type="file" accept="image/*" hidden>
+</section>
+</div>
+
+<div id="pomv" hidden>
+<div class="abar"><button class="ib" id="pmback" aria-label="Back"><span class="ms">arrow_back</span></button><div class="bt"><div class="bh">Focus</div><div class="bs">25 min focus · 5 min break</div></div><button class="ib" id="pmsound" aria-label="Sound on or off"><span class="ms">volume_up</span></button></div>
+<section class="card pmcard">
+<div class="pmmode" id="pmmode">Ready to focus</div>
+<div class="pmring"><svg viewBox="0 0 200 200" aria-hidden="true"><circle class="pmtrack" cx="100" cy="100" r="88"/><circle id="pmarc" cx="100" cy="100" r="88" stroke-dasharray="552.92" stroke-dashoffset="0" transform="rotate(-90 100 100)"/></svg><div class="pmtime" id="pmtime">25:00</div></div>
+<div class="fld"><span class="ms">adjust</span><input id="pmtask" type="text" placeholder="What will you focus on?" maxlength="60" autocomplete="off"></div>
+<div class="pmbtns"><button class="btn b-fill" id="pmgo"><span class="ms">play_arrow</span><span id="pmgol">Start focus</span></button><button class="btn b-out" id="pmreset"><span class="ms">restart_alt</span>Reset</button><button class="btn b-text" id="pmskip" hidden>Skip break</button></div>
+<div class="pmstat" id="pmstat"></div>
+<div class="hint" style="text-align:center">Keep this screen open and your phone awake, so the ticking and the ring can play.</div>
 </section>
 </div>
 
@@ -551,7 +579,7 @@ select{height:38px;border:none;border-radius:8px;background:var(--field);color:v
 <section class="card">
 <div class="ctop"><h2 id="dayTitle">Today</h2><span class="chipc" id="msg"></span></div>
 <div id="list"></div>
-<div class="foot"><button class="btn b-text sm" id="lk"></button></div>
+<div class="foot sfoot"><span class="lkinfo" id="lkinfo"></span><button class="btn b-text sm" id="lk"></button></div>
 </section>
 
 <section class="card">
@@ -604,7 +632,6 @@ select{height:38px;border:none;border-radius:8px;background:var(--field);color:v
 
 <button class="fab" id="tplus" aria-label="Add" title="Add" hidden><span class="ms">add</span></button>
 <div class="tmenu" id="tmenu" hidden><button id="tmtrip"><span class="ms">luggage</span><span>New trip<small>A city or area with several places</small></span></button><button id="tmplace"><span class="ms">place</span><span>Single place<small>One place on its own</small></span></button></div>
-<button class="fab" id="plus" aria-label="Add or remove practices" title="Add or remove practices" hidden><span class="ms">add</span></button>
 <div id="toast" class="toast" hidden></div>
 
 <script>
@@ -641,6 +668,17 @@ let mY=new Date().getFullYear(),mM=new Date().getMonth();
 const isDone=(k,p)=>{const d=log[k]||{};return p.parts?p.parts.some(x=>d[x.id]):!!d[p.id]};
 const count=k=>P.filter(p=>isDone(k,p)).length;
 const allDone=k=>P.length>0&&count(k)===P.length;
+const LOCK_MS=86400000;
+function dayLocked(k){const d=log[k];return !!(d&&typeof d._c==="number"&&Date.now()-d._c>=LOCK_MS)}
+function lockLeft(k){const d=log[k];return d&&typeof d._c==="number"?Math.max(0,LOCK_MS-(Date.now()-d._c)):null}
+function lockMigrate(){
+  let ch=false;
+  Object.keys(log).forEach(k=>{
+    const d=log[k];if(!d||typeof d!=="object")return;
+    if(allDone(k)&&typeof d._c!=="number"){const end=new Date(k+"T23:59:59").getTime();d._c=Math.min(Date.now(),isNaN(end)?Date.now():end);ch=true}
+  });
+  if(ch)save();
+}
 const DN=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
 const EMAP={"🪔":"temple_hindu","☀":"light_mode","🧘":"self_improvement","🔥":"local_fire_department","👁":"visibility","🌬":"air","🕉":"spa","🙏":"volunteer_activism","📿":"favorite","🌿":"spa","💧":"water_drop","🌙":"dark_mode","🔔":"notifications","📖":"menu_book","✍":"edit_note","🎧":"headphones"};
 function sym(i){i=String(i||"");if(/^[a-z0-9_]+$/.test(i))return i;return EMAP[i.replace(/\uFE0F/g,"")]||"star"}
@@ -663,11 +701,16 @@ function render(){
   document.getElementById("dayTitle").textContent=sel===todayKey?"Today":new Date(sel+"T00:00").toLocaleDateString("en-IN",{weekday:"long",day:"numeric",month:"short"});
   const list=document.getElementById("list");list.innerHTML="";
   const day=log[sel]||{};
-  const lk=document.getElementById("lk");lk.innerHTML=msh(unlocked?"lock_open":"lock")+"<span>"+(unlocked?"Lock ticks again":"Unlock to edit ticks")+"</span>";
+  const locked=dayLocked(sel),left=lockLeft(sel),lk=document.getElementById("lk"),li=document.getElementById("lkinfo");
+  lk.hidden=locked;
+  li.innerHTML=locked?msh("lock")+"<span>Locked · completed "+new Date(log[sel]._c).toLocaleDateString("en-IN",{day:"numeric",month:"short"})+"</span>":(left!==null&&allDone(sel)?"<span>Complete · locks in "+Math.max(1,Math.ceil(left/3600000))+" h</span>":"");
+  lk.innerHTML=msh(unlocked?"lock_open":"lock")+"<span>"+(unlocked?"Lock ticks again":"Unlock to edit ticks")+"</span>";
   const toggle=ids=>{
+    if(dayLocked(sel)){toast("This day is locked.");return}
     log[sel]=log[sel]||{};
     const all=ids.every(i=>log[sel][i]);
     ids.forEach(i=>{if(all)delete log[sel][i];else log[sel][i]=true});
+    if(allDone(sel)){if(typeof log[sel]._c!=="number")log[sel]._c=Date.now()}else delete log[sel]._c;
     if(!Object.keys(log[sel]).length)delete log[sel];
     lastTick=all?null:ids[0];save();render();lastTick=null;
   };
@@ -677,7 +720,7 @@ function render(){
     b.setAttribute("aria-pressed",on);
     if(on&&ids.length===1&&ids[0]===lastTick)b.classList.add("pop");
     b.innerHTML=msh(sym(ic),"ic")+"<span class='nm'>"+esc(name)+"</span>"+tickSvg();
-    if(on&&!unlocked)b.disabled=true;else b.onclick=()=>toggle(ids);
+    if(locked||(on&&!unlocked))b.disabled=true;else b.onclick=()=>toggle(ids);
     list.appendChild(b);
   };
   P.forEach(p=>{
@@ -999,6 +1042,7 @@ document.getElementById("nsave").onclick=()=>{
 document.getElementById("ncancel").onclick=()=>{resetNoteForm();document.getElementById("nm").textContent="";if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();syncOpen()};
 function lsub(){
   purgeDone();
+  if(typeof pmCard==="function")pmCard();
   renderDue();
   document.getElementById("hello").textContent=helloText();
   document.getElementById("ldate").textContent=new Date().toLocaleDateString("en-IN",{weekday:"long",day:"numeric",month:"long"});
@@ -1026,6 +1070,7 @@ function showView(v,dir){
   document.getElementById("home").hidden=v!=="tracker";
   document.getElementById("settings").hidden=v!=="settings";
   document.getElementById("aset").hidden=v!=="appset";
+  document.getElementById("pomv").hidden=v!=="pomo";
   document.getElementById("trv").hidden=v!=="travel";
   document.getElementById("trd").hidden=v!=="tdetail";
   document.getElementById("trf").hidden=v!=="tform";
@@ -1044,13 +1089,13 @@ function showView(v,dir){
   if(v==="xsummary")renderXSum();
   if(v==="xman")renderExp();
   if(v==="travel")renderTravel();
+  if(v==="pomo")pmRender();
   if(v==="tdetail")renderDetail();
   if(v==="trip")renderTrip();
   if(v==="xsettings")document.getElementById("xsetmon").textContent="Month: "+monthLabel();
   if(v==="settings"){cal();renderPrac()}
-  document.getElementById("plus").hidden=v!=="tracker";
   if(dir!=="none"){
-    const el=document.getElementById({launch:"launch",tracker:"home",settings:"settings",notes:"notesv",expenses:"expv",xsummary:"xsv",xsettings:"xset",xman:"xmv",appset:"aset",travel:"trv",tdetail:"trd",tform:"trf",trip:"trpv",tripform:"trpf"}[v]);
+    const el=document.getElementById({launch:"launch",tracker:"home",settings:"settings",notes:"notesv",expenses:"expv",xsummary:"xsv",xsettings:"xset",xman:"xmv",appset:"aset",pomo:"pomv",travel:"trv",tdetail:"trd",tform:"trf",trip:"trpv",tripform:"trpf"}[v]);
     el.classList.remove("v-fwd","v-back");void el.offsetWidth;el.classList.add(dir==="back"?"v-back":"v-fwd");
   }
   window.scrollTo(0,0);
@@ -1098,7 +1143,7 @@ document.getElementById("rs").onclick=()=>{
       if(Array.isArray(d.places)){places=d.places.filter(x=>x&&x.id&&typeof x.n==="string").map(x=>({id:String(x.id),n:String(x.n).slice(0,80),loc:String(x.loc||"").slice(0,80),ty:String(x.ty||"other"),d:String(x.d||"").slice(0,10),w:String(x.w||""),h:String(x.h||"").slice(0,80),f:String(x.f||"").slice(0,600),l:String(x.l||"").slice(0,600),nt:String(x.nt||"").slice(0,800),r:Math.min(5,Math.max(0,Math.round(+x.r||0))),ph:Array.isArray(x.ph)?x.ph.map(String).slice(0,2):[],tr:String(x.tr||"").slice(0,40),t:typeof x.t==="number"?x.t:Date.now()}));savePlaces()}
       if(Array.isArray(d.practices)){prac=d.practices.filter(x=>x&&x.id&&x.name).map(x=>({id:String(x.id),name:String(x.name),icon:String(x.icon||"self_improvement"),...(x.group?{group:String(x.group)}:{}),...(x.gicon?{gicon:String(x.gicon)}:{})}));savePrac();buildP()}
     }else log=d;
-    save();render();bt.hidden=true;bt.value="";bm.textContent="Backup restored.";
+    lockMigrate();save();render();bt.hidden=true;bt.value="";bm.textContent="Backup restored.";
   }catch(e){bm.textContent="That text isn’t a valid backup. Paste the full text and try again."}
 };
 const home=document.getElementById("home"),setv=document.getElementById("settings");
@@ -1175,12 +1220,11 @@ document.getElementById("padd").onclick=()=>{
 document.getElementById("sh").onclick=async()=>{
   const url=location.href.split("#")[0],m=document.getElementById("shm");
   try{
-    if(navigator.share){await navigator.share({title:"Sadhana Tracker",text:"Track your daily sadhana practices with this simple app.",url});return}
+    if(navigator.share){await navigator.share({title:"SaDhan",text:"Track your daily sadhana practices with this simple app.",url});return}
   }catch(e){if(e&&e.name==="AbortError")return}
   try{await navigator.clipboard.writeText(url);m.textContent="Link copied. Paste it in WhatsApp or any chat."}
   catch(e){m.textContent="Copy this link and send it: "+url}
 };
-document.getElementById("plus").onclick=()=>{openSet(true);document.getElementById("mypr").scrollIntoView()};
 document.getElementById("gear").onclick=()=>openSet(true);
 document.getElementById("back").onclick=()=>openSet(false);
 document.getElementById("lk").onclick=()=>{unlocked=!unlocked;render()};
@@ -1714,6 +1758,101 @@ document.getElementById("trsearch").onclick=()=>{
 };
 document.getElementById("tq").addEventListener("input",e=>{tquery=e.target.value;renderTravel()});
 document.getElementById("t4").onclick=()=>go("travel");
+/* ---------- Focus (Pomodoro) ---------- */
+const PMKEY="sadhana-pomo-v1",PMS="sadhana-pomo-sound";
+const FOCUS_MS=25*60000,BREAK_MS=5*60000,PM_CIRC=552.92;
+let pm={mode:"idle",run:false,end:0,left:FOCUS_MS,task:""},pmDays={},pmSound=true,pmLastSec=0,pmWake=null,actx=null;
+try{const o=JSON.parse(localStorage.getItem(PMKEY));if(o&&typeof o==="object"){if(o.days&&typeof o.days==="object")pmDays=o.days;if(o.pm&&["idle","focus","break"].includes(o.pm.mode))pm=Object.assign(pm,o.pm)}}catch(e){}
+try{pmSound=localStorage.getItem(PMS)!=="0"}catch(e){}
+if(pm.run&&pm.end<=Date.now()){if(pm.mode==="focus")pmDays[todayKey]=(pmDays[todayKey]||0)+1;pm.mode="idle";pm.run=false;pm.left=FOCUS_MS}
+function pmSave(){try{localStorage.setItem(PMKEY,JSON.stringify({days:pmDays,pm:pm}))}catch(e){}}
+function audio(){
+  if(!actx){try{actx=new (window.AudioContext||window.webkitAudioContext)()}catch(e){return null}}
+  try{if(actx.state==="suspended")actx.resume()}catch(e){}
+  return actx;
+}
+function playTick(n){
+  if(!pmSound)return;const a=audio();if(!a)return;
+  try{
+    const t=a.currentTime,o=a.createOscillator(),g=a.createGain();
+    o.type="sine";o.frequency.value=n%2?1100:1500;
+    g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.22,t+0.004);g.gain.exponentialRampToValueAtTime(0.0001,t+0.07);
+    o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+0.09);
+  }catch(e){}
+}
+function bellAt(a,t,base,dur,vol){
+  [[1,1],[2.01,.5],[2.76,.35],[5.4,.18],[8.9,.08]].forEach(([m,v])=>{
+    const o=a.createOscillator(),g=a.createGain();
+    o.type="sine";o.frequency.value=base*m;
+    g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol*v,t+0.01);g.gain.exponentialRampToValueAtTime(0.0001,t+dur/(m>2?1.6:1));
+    o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+dur+0.1);
+  });
+}
+function playRing(){if(!pmSound)return;const a=audio();if(!a)return;try{bellAt(a,a.currentTime,660,4.2,0.32)}catch(e){}}
+function playChime(){if(!pmSound)return;const a=audio();if(!a)return;try{const t=a.currentTime;bellAt(a,t,784,1.2,0.22);bellAt(a,t+0.45,1047,1.6,0.22)}catch(e){}}
+function pmBuzz(p){try{if(navigator.vibrate)navigator.vibrate(p)}catch(e){}}
+async function pmWakeOn(){try{if("wakeLock" in navigator&&!pmWake){pmWake=await navigator.wakeLock.request("screen");pmWake.addEventListener("release",()=>{pmWake=null})}}catch(e){}}
+function pmWakeOff(){try{if(pmWake){pmWake.release();pmWake=null}}catch(e){}}
+function mmss(ms){const s=Math.max(0,Math.ceil(ms/1000));return pad(Math.floor(s/60))+":"+pad(s%60)}
+function pmLeft(){return pm.run?Math.max(0,pm.end-Date.now()):pm.left}
+function pmCard(){
+  const n=pmDays[todayKey]||0;
+  document.getElementById("t5m").textContent=String(n);
+  document.getElementById("t5s").textContent=n===1?"focus session today":"focus sessions today";
+  document.getElementById("t5p").textContent=pm.mode==="idle"?"25 min focus · 5 min break":(pm.mode==="focus"?"Focus":"Break")+" · "+mmss(pmLeft())+(pm.run?" left":" paused");
+}
+function pmRender(){
+  const left=pmLeft(),total=pm.mode==="break"?BREAK_MS:FOCUS_MS,run=pm.run;
+  const mode=pm.mode==="idle"?"Ready to focus":pm.mode==="focus"?(run?"Focus":"Paused"):(run?"Break · relax":"Break paused");
+  document.getElementById("pmmode").textContent=mode;
+  document.getElementById("pmtime").textContent=mmss(left);
+  const arc=document.getElementById("pmarc");
+  arc.style.strokeDashoffset=String(PM_CIRC*(pm.mode==="idle"?0:Math.min(1,Math.max(0,1-left/total))));
+  arc.classList.toggle("brk",pm.mode==="break");
+  document.getElementById("pmgol").textContent=pm.mode==="idle"?"Start focus":run?"Pause":"Resume";
+  document.getElementById("pmgo").firstChild.textContent=run?"pause":"play_arrow";
+  document.getElementById("pmskip").hidden=pm.mode!=="break";
+  document.getElementById("pmsound").firstChild.textContent=pmSound?"volume_up":"volume_off";
+  const n=pmDays[todayKey]||0;
+  document.getElementById("pmstat").textContent=n?"Today: "+n+(n===1?" focus session":" focus sessions")+" · "+n*25+" min focused":"No focus sessions yet today";
+  pmCard();
+}
+function pmComplete(){
+  if(pm.mode==="focus"){
+    pmDays[todayKey]=(pmDays[todayKey]||0)+1;playRing();pmBuzz([500,200,500]);
+    pm.mode="break";pm.left=BREAK_MS;pm.end=Date.now()+BREAK_MS;pm.run=true;pmLastSec=0;
+    toast("Focus done! Take a 5 minute break.");
+  }else{
+    playChime();pmBuzz([300]);pm.mode="idle";pm.run=false;pm.left=FOCUS_MS;pmWakeOff();
+    toast("Break over. Ready for the next focus?");
+  }
+  pmSave();pmRender();lsub();
+}
+function pmTick(){
+  if(!pm.run)return;
+  const left=pm.end-Date.now();
+  if(left<=0){pmComplete();return}
+  if(pm.mode==="focus"){const sec=Math.ceil(left/1000);if(sec!==pmLastSec){pmLastSec=sec;playTick(sec)}}
+  pmRender();
+}
+setInterval(pmTick,250);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden){if(pm.run)pmWakeOn();pmTick()}});
+document.getElementById("pmgo").onclick=()=>{
+  audio();
+  if(pm.mode==="idle"){
+    pm.task=document.getElementById("pmtask").value.trim();
+    pm.mode="focus";pm.left=FOCUS_MS;pm.end=Date.now()+FOCUS_MS;pm.run=true;pmLastSec=0;playTick(0);pmWakeOn();
+  }else if(pm.run){pm.left=Math.max(0,pm.end-Date.now());pm.run=false;pmWakeOff()}
+  else{pm.end=Date.now()+pm.left;pm.run=true;pmLastSec=0;pmWakeOn()}
+  pmSave();pmRender();
+};
+document.getElementById("pmreset").onclick=()=>{pm.mode="idle";pm.run=false;pm.left=FOCUS_MS;pm.end=0;pmWakeOff();pmSave();pmRender()};
+document.getElementById("pmskip").onclick=()=>{pm.mode="idle";pm.run=false;pm.left=FOCUS_MS;pmWakeOff();pmSave();pmRender()};
+document.getElementById("pmsound").onclick=()=>{pmSound=!pmSound;try{localStorage.setItem(PMS,pmSound?"1":"0")}catch(e){}if(pmSound){audio();playTick(1)}pmRender()};
+document.getElementById("pmtask").value=pm.task||"";
+document.getElementById("pmtask").addEventListener("input",e=>{pm.task=e.target.value.slice(0,60);pmSave()});
+document.getElementById("pmback").onclick=()=>back("launch");
+document.getElementById("t5").onclick=()=>go("pomo");
 document.getElementById("t3").onclick=()=>go("expenses");
 document.getElementById("lgear").onclick=()=>go("appset");
 document.getElementById("asback").onclick=()=>back("launch");
@@ -1747,6 +1886,7 @@ document.addEventListener("pointerdown",e=>{
   setTimeout(()=>{if(!el.classList.contains("fi"))no()},5000);
 })();
 
+lockMigrate();
 lsub();
 checkDue();
 render();
