@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>SaDhan</title>
-<link rel="icon" type="image/png" href="favicon.png">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="icon" type="image/png" sizes="64x64" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#202c33">
@@ -315,7 +316,8 @@ select{height:38px;border:none;border-radius:8px;background:var(--field);color:v
 .sfoot{justify-content:space-between;align-items:center}
 .lkinfo{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--mute)}
 .lkinfo .ms{font-size:18px}
-.brand{font-size:12px;font-weight:700;letter-spacing:1.4px;color:var(--accent);line-height:14px;margin-bottom:2px}
+.brand{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:700;letter-spacing:1.2px;color:var(--accent);line-height:20px;margin-bottom:3px}
+.blogo{width:22px;height:22px;flex:none;display:block}
 .pmcard{text-align:center;padding:20px 16px}
 .pmmode{font-size:14px;font-weight:500;color:var(--accent);letter-spacing:.4px;text-transform:uppercase}
 .pmring{position:relative;width:240px;height:240px;margin:12px auto 18px}
@@ -336,7 +338,18 @@ select{height:38px;border:none;border-radius:8px;background:var(--field);color:v
 <div class="wrap">
 
 <div id="launch">
-<div class="abar home"><div class="bt"><div class="brand">SaDhan</div><div class="bh hello" id="hello">नमस्ते</div><div class="bs" id="ldate"></div></div><button class="ib" id="lgear" aria-label="Settings"><span class="ms">settings</span></button></div>
+<div class="abar home"><div class="bt"><div class="brand"><svg class="blogo" viewBox="0 0 512 512" aria-hidden="true"><defs><linearGradient id="lgbg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFB357"/><stop offset=".55" stop-color="#F5902C"/><stop offset="1" stop-color="#DF690B"/></linearGradient><path id="lgpet" d="M0 0C26-30 32-92 0-142C-32-92-26-30 0 0Z"/></defs><rect width="512" height="512" rx="118" fill="url(#lgbg)"/>
+<g transform="translate(256 346)">
+  <use href="#lgpet" transform="rotate(-70) scale(.92)" fill="#FFC88F"/>
+  <use href="#lgpet" transform="rotate(70) scale(.92)" fill="#FFC88F"/>
+  <use href="#lgpet" transform="rotate(-38) scale(1.1)" fill="#FFE2BC"/>
+  <use href="#lgpet" transform="rotate(38) scale(1.1)" fill="#FFE2BC"/>
+</g>
+<path d="M256 72C300 134 326 182 316 238C309 278 286 306 256 306C226 306 203 278 196 238C186 182 212 134 256 72Z" fill="#FFF8EC"/>
+<path d="M256 158C278 190 288 215 283 241C280 260 270 273 256 273C242 273 232 260 229 241C224 215 234 190 256 158Z" fill="#F5902C"/>
+<path d="M118 342H394C390 404 342 442 256 442C170 442 122 404 118 342Z" fill="#FFF8EC"/>
+<path d="M152 370H360" stroke="#F7C48F" stroke-width="10" stroke-linecap="round"/>
+</svg><span>SaDhan</span></div><div class="bh hello" id="hello">नमस्ते</div><div class="bs" id="ldate"></div></div><button class="ib" id="lgear" aria-label="Settings"><span class="ms">settings</span></button></div>
 <div id="dueb2"></div>
 <div class="ocards">
 <button class="ocard" id="t1"><div class="oh"><span class="av"><span class="ms fill">self_improvement</span></span><b>Sadhana</b></div><div class="om" id="t1m">–</div><div class="oc" id="t1s"></div><div class="obar"><div id="t1b"></div></div></button>
